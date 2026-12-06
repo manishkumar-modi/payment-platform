@@ -1,0 +1,82 @@
+package com.xcelerate.paymentvalidationservice.service;
+
+import java.util.List;
+
+import jakarta.persistence.EntityNotFoundException;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.xcelerate.paymentvalidationservice.persistence.entity.MerchantPaymentRequest;
+import com.xcelerate.paymentvalidationservice.persistence.repository.MerchantPaymentRequestRepository;
+import lombok.RequiredArgsConstructor;
+
+/**
+ * Provides transactional operations for persisted merchant payment requests.
+ */
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class MerchantPaymentRequestService {
+
+	private final MerchantPaymentRequestRepository repository;
+
+	/**
+	 * Persists a new merchant payment request.
+	 *
+	 * @param request request to persist
+	 * @return the persisted request
+	 */
+	public MerchantPaymentRequest create(MerchantPaymentRequest request) {
+		return repository.save(request);
+	}
+
+	/**
+	 * Retrieves all persisted merchant payment requests.
+	 *
+	 * @return all merchant payment requests
+	 */
+	@Transactional(readOnly = true)
+	public List<MerchantPaymentRequest> findAll() {
+		return repository.findAll();
+	}
+
+	/**
+	 * Retrieves a merchant payment request by its identifier.
+	 *
+	 * @param id request identifier
+	 * @return the matching request
+	 * @throws EntityNotFoundException if no matching request exists
+	 */
+	@Transactional(readOnly = true)
+	public MerchantPaymentRequest findById(Long id) {
+		return repository.findById(id)
+				.orElseThrow(() -> new EntityNotFoundException("Merchant payment request not found: " + id));
+	}
+
+	/**
+	 * Updates mutable fields on an existing merchant payment request.
+	 *
+	 * @param id identifier of the request to update
+	 * @param request request containing the replacement values
+	 * @return the updated request
+	 * @throws EntityNotFoundException if no matching request exists
+	 */
+	public MerchantPaymentRequest update(Long id, MerchantPaymentRequest request) {
+		MerchantPaymentRequest existing = findById(id);
+		existing.setEndUserId(request.getEndUserId());
+		existing.setMerchantTxnReference(request.getMerchantTxnReference());
+		existing.setTransactionRequest(request.getTransactionRequest());
+		return repository.save(existing);
+	}
+
+	/**
+	 * Deletes a merchant payment request.
+	 *
+	 * @param id identifier of the request to delete
+	 * @throws EntityNotFoundException if no matching request exists
+	 */
+	public void delete(Long id) {
+		repository.delete(findById(id));
+	}
+}
