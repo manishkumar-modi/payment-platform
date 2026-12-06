@@ -1,0 +1,15 @@
+package com.xcelerate.paymentvalidationservice.persistence.repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.xcelerate.paymentvalidationservice.persistence.entity.ValidationRule;
+
+/**
+ * Persistence operations for validation rules.
+ */
+public interface ValidationRuleRepository extends JpaRepository<ValidationRule, Long> {
+
+	Optional<ValidationRule> findByValidatorName(String validatorName);
+}
