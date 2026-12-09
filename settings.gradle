@@ -13,6 +13,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = 'payment-platform'
+include 'common-service'
 include 'payment-validation-service'
 include 'payment-processing-service'
 include 'stripe-provider-service'

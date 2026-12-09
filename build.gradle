@@ -7,6 +7,7 @@ group = 'com.xcelerate'
 version = '0.0.1-SNAPSHOT'
 
 def projectDescriptions = [
+	'common-service': 'Provides shared exceptions and REST exception handling.',
 	'payment-validation-service': 'Validates payment requests before processing.',
 	'payment-processing-service': 'Coordinates payment workflows and provider selection.',
 	'stripe-provider-service': 'Integrates the platform with Stripe.',
