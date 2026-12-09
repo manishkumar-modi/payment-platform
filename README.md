@@ -4,6 +4,7 @@ Payment Platform is a modular payment processing platform built using Spring Boo
 
 ## Current Services
 
+- **Common Service** — Provides shared PaymentPlatform exception types and REST error handling.
 - **Payment Validation Service** — Validates incoming payment requests before they enter the payment processing flow.
 - **Payment Processing Service** — Manages the core payment workflow, payment status, and provider selection.
 - **Stripe Provider Service** — Handles Stripe-specific integration and communication with Stripe.
@@ -11,7 +12,7 @@ Payment Platform is a modular payment processing platform built using Spring Boo
 
 ## Architecture
 
-The current payment flow is:
+The payment request flow is:
 
 ```text
                     Merchant System
@@ -54,6 +55,10 @@ The current payment flow is:
                                        v
                                 Merchant System
 ```
+
+### Common Service
+
+Common Service provides shared exception types and centralized REST error handling; it is not a step in the payment request flow. Its exception handler maps business exceptions to HTTP 400 responses and system exceptions to HTTP 500 responses. Both responses contain an error `code` and `message`.
 
 ### Responsibility Separation
 
@@ -129,6 +134,10 @@ This keeps provider-specific complexity isolated from the core payment processin
 
 ```text
 payment-platform/
+│
+├── common-service/
+│   ├── src/
+│   └── build.gradle
 │
 ├── payment-validation-service/
 │   ├── src/
@@ -234,6 +243,7 @@ Build the complete platform:
 Build an individual service:
 
 ```bash
+./gradlew :common-service:build
 ./gradlew :payment-validation-service:build
 ./gradlew :payment-processing-service:build
 ./gradlew :stripe-provider-service:build
