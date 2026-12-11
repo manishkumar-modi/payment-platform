@@ -1,0 +1,33 @@
+package com.xcelerate.paymentvalidationservice.validation.core;
+
+/**
+ * Defines a contract for a payment validator that supports requests of a specific type.
+ *
+ * @param <T> the type of request this payment validator supports
+ */
+public interface PaymentValidator<T> {
+
+	/**
+	 * Returns the request type supported by this validator.
+	 *
+	 * @return the supported request class
+	 */
+	Class<T> getSupportedType();
+
+	/**
+	 * Checks whether this validator supports the specified request type.
+	 *
+	 * @param requestType the request class to check
+	 * @return {@code true} if the request type is supported
+	 */
+	default boolean supports(Class<?> requestType) {
+		return requestType != null && getSupportedType().isAssignableFrom(requestType);
+	}
+
+	/**
+	 * Validates the supplied request.
+	 *
+	 * @param request the request to validate
+	 */
+	void validate(T request);
+}
