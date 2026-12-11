@@ -1,6 +1,7 @@
 package com.xcelerate.paymentvalidationservice.persistence.crud;
 
 import java.util.List;
+import java.util.Optional;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -52,6 +53,17 @@ public class MerchantPaymentRequestCrud {
 	public MerchantPaymentRequest findById(Long id) {
 		return repository.findById(id)
 				.orElseThrow(() -> new EntityNotFoundException("Merchant payment request not found: " + id));
+	}
+
+	/**
+	 * Retrieves a merchant payment request by its merchant transaction reference.
+	 *
+	 * @param merchantTxnReference merchant transaction reference
+	 * @return the matching request, if one exists
+	 */
+	@Transactional(readOnly = true)
+	public Optional<MerchantPaymentRequest> findByMerchantTxnReference(String merchantTxnReference) {
+		return repository.findByMerchantTxnReference(merchantTxnReference);
 	}
 
 	/**
