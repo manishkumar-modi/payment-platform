@@ -1,4 +1,4 @@
-package com.xcelerate.paymentvalidationservice.service;
+package com.xcelerate.paymentvalidationservice.persistence.crud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -18,10 +18,10 @@ import com.xcelerate.paymentvalidationservice.persistence.entity.MerchantPayment
  */
 @SpringBootTest
 @Transactional
-class MerchantPaymentRequestServiceTests {
+class MerchantPaymentRequestCrudTests {
 
 	@Autowired
-	private MerchantPaymentRequestService merchantPaymentRequestService;
+	private MerchantPaymentRequestCrud merchantPaymentRequestCrud;
 
 	@Test
 	void performsMerchantPaymentRequestCrud() {
@@ -30,20 +30,20 @@ class MerchantPaymentRequestServiceTests {
 		request.setMerchantTxnReference("merchant-ref-1");
 		request.setTransactionRequest("{\"amount\":10}");
 
-		MerchantPaymentRequest created = merchantPaymentRequestService.create(request);
+		MerchantPaymentRequest created = merchantPaymentRequestCrud.create(request);
 		assertNotNull(created.getId());
 		assertNotNull(created.getCreatedAt());
-		assertEquals(created.getId(), merchantPaymentRequestService.findAll().get(0).getId());
+		assertEquals(created.getId(), merchantPaymentRequestCrud.findAll().get(0).getId());
 
 		MerchantPaymentRequest update = new MerchantPaymentRequest();
 		update.setEndUserId("user-2");
 		update.setMerchantTxnReference("merchant-ref-2");
 		update.setTransactionRequest("{\"amount\":20}");
-		MerchantPaymentRequest updated = merchantPaymentRequestService.update(created.getId(), update);
+		MerchantPaymentRequest updated = merchantPaymentRequestCrud.update(created.getId(), update);
 		assertEquals("merchant-ref-2", updated.getMerchantTxnReference());
 
-		merchantPaymentRequestService.delete(created.getId());
+		merchantPaymentRequestCrud.delete(created.getId());
 		assertThrows(EntityNotFoundException.class,
-				() -> merchantPaymentRequestService.findById(created.getId()));
+				() -> merchantPaymentRequestCrud.findById(created.getId()));
 	}
 }

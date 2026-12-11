@@ -1,4 +1,4 @@
-package com.xcelerate.paymentvalidationservice.service;
+package com.xcelerate.paymentvalidationservice.persistence.crud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -18,10 +18,10 @@ import com.xcelerate.paymentvalidationservice.persistence.entity.ValidationRule;
  */
 @SpringBootTest
 @Transactional
-class ValidationRuleServiceTests {
+class ValidationRuleCrudTests {
 
 	@Autowired
-	private ValidationRuleService validationRuleService;
+	private ValidationRuleCrud validationRuleCrud;
 
 	@Test
 	void performsValidationRuleCrud() {
@@ -29,7 +29,7 @@ class ValidationRuleServiceTests {
 		rule.setValidatorName("TEST_VALIDATOR");
 		rule.setPriority((short) 5);
 
-		ValidationRule created = validationRuleService.create(rule);
+		ValidationRule created = validationRuleCrud.create(rule);
 		assertNotNull(created.getId());
 		assertNotNull(created.getCreatedAt());
 
@@ -38,10 +38,10 @@ class ValidationRuleServiceTests {
 		update.setActive(false);
 		update.setPriority((short) 10);
 		assertEquals("UPDATED_VALIDATOR",
-				validationRuleService.update(created.getId(), update).getValidatorName());
+				validationRuleCrud.update(created.getId(), update).getValidatorName());
 
-		validationRuleService.delete(created.getId());
+		validationRuleCrud.delete(created.getId());
 		assertThrows(EntityNotFoundException.class,
-				() -> validationRuleService.findById(created.getId()));
+				() -> validationRuleCrud.findById(created.getId()));
 	}
 }

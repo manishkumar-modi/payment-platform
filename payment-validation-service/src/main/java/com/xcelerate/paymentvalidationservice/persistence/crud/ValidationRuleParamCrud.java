@@ -1,4 +1,4 @@
-package com.xcelerate.paymentvalidationservice.service;
+package com.xcelerate.paymentvalidationservice.persistence.crud;
 
 import java.util.List;
 
@@ -17,7 +17,7 @@ import lombok.RequiredArgsConstructor;
 @Service
 @Transactional
 @RequiredArgsConstructor
-public class ValidationRuleParamService {
+public class ValidationRuleParamCrud {
 
 	private final ValidationRuleParamRepository repository;
 

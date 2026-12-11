@@ -1,4 +1,4 @@
-package com.xcelerate.paymentvalidationservice.service;
+package com.xcelerate.paymentvalidationservice.persistence.crud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -19,26 +19,26 @@ import com.xcelerate.paymentvalidationservice.persistence.entity.ValidationRuleP
  */
 @SpringBootTest
 @Transactional
-class ValidationRuleParamServiceTests {
+class ValidationRuleParamCrudTests {
 
 	@Autowired
-	private ValidationRuleParamService validationRuleParamService;
+	private ValidationRuleParamCrud validationRuleParamCrud;
 
 	@Autowired
-	private ValidationRuleService validationRuleService;
+	private ValidationRuleCrud validationRuleCrud;
 
 	@Test
 	void performsValidationRuleParamCrud() {
 		ValidationRule rule = new ValidationRule();
 		rule.setValidatorName("PARAM_TEST_VALIDATOR");
 		rule.setPriority((short) 1);
-		ValidationRule createdRule = validationRuleService.create(rule);
+		ValidationRule createdRule = validationRuleCrud.create(rule);
 
 		ValidationRuleParam param = new ValidationRuleParam();
 		param.setValidationRule(createdRule);
 		param.setParamName("threshold");
 		param.setParamValue("5");
-		ValidationRuleParam created = validationRuleParamService.create(param);
+		ValidationRuleParam created = validationRuleParamCrud.create(param);
 		assertNotNull(created.getId());
 		assertNotNull(created.getCreatedAt());
 
@@ -46,11 +46,11 @@ class ValidationRuleParamServiceTests {
 		update.setValidationRule(createdRule);
 		update.setParamName("threshold");
 		update.setParamValue("8");
-		assertEquals("8", validationRuleParamService.update(created.getId(), update).getParamValue());
+		assertEquals("8", validationRuleParamCrud.update(created.getId(), update).getParamValue());
 
-		validationRuleParamService.delete(created.getId());
+		validationRuleParamCrud.delete(created.getId());
 		assertThrows(EntityNotFoundException.class,
-				() -> validationRuleParamService.findById(created.getId()));
-		validationRuleService.delete(createdRule.getId());
+				() -> validationRuleParamCrud.findById(created.getId()));
+		validationRuleCrud.delete(createdRule.getId());
 	}
 }
