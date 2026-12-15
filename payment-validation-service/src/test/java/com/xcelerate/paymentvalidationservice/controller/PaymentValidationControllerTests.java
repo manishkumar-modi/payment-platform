@@ -43,7 +43,13 @@ class PaymentValidationControllerTests {
 						  "payment": {
 						    "totalAmount": 25.50,
 						    "currency": "USD",
-						    "merchantTransactionReference": "merchant-ref-1"
+						    "merchantTransactionReference": "merchant-ref-1",
+						    "lineItemList": [{
+						      "quantity": 2,
+						      "currency": "USD",
+						      "productName": "Widget",
+						      "unitAmount": 12.75
+						    }]
 						  }
 						}
 						"""))
@@ -56,6 +62,11 @@ class PaymentValidationControllerTests {
 		assertEquals(new BigDecimal("25.50"), request.getPayment().getTotalAmount());
 		assertEquals("USD", request.getPayment().getCurrency());
 		assertEquals("merchant-ref-1", request.getPayment().getMerchantTransactionReference());
+		PaymentRequest.LineItem lineItem = request.getPayment().getLineItemList().get(0);
+		assertEquals(2, lineItem.getQuantity());
+		assertEquals("USD", lineItem.getCurrency());
+		assertEquals("Widget", lineItem.getProductName());
+		assertEquals(new BigDecimal("12.75"), lineItem.getUnitAmount());
 		verifyNoMoreInteractions(paymentValidationService);
 	}
 }

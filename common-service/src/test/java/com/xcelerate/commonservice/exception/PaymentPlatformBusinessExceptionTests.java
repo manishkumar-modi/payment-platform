@@ -1,6 +1,7 @@
 package com.xcelerate.commonservice.exception;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.Test;
 
@@ -43,6 +44,15 @@ class PaymentPlatformBusinessExceptionTests {
 
 		assertEquals("TEST-004", exception.getCode());
 		assertEquals("Explicit failure.", exception.getMessage());
+	}
+
+	@Test
+	void constructsSystemExceptionWithoutCause() {
+		PaymentPlatformSystemException exception = new PaymentPlatformSystemException(
+				"SYS-001", "System failure.", null);
+
+		assertEquals("SYS-001", exception.getCode());
+		assertNull(exception.getException());
 	}
 
 	private enum TestExceptionCode implements PaymentPlatformExceptionCode {

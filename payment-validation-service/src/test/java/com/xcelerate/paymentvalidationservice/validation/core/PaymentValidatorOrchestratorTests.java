@@ -78,6 +78,22 @@ class PaymentValidatorOrchestratorTests {
 		assertEquals(validationFailure.getMessage(), exception.getMessage());
 	}
 
+	@Test
+	void wrapsSingleIllegalArgumentFailureAsRequestValidationFailure() {
+		PaymentValidator<PaymentRequest> validator = paymentRequestValidator(
+				() -> {
+					throw new IllegalArgumentException("Currency is invalid.");
+				});
+		PaymentValidatorOrchestrator orchestrator = new PaymentValidatorOrchestrator(List.of(validator));
+
+		PaymentPlatformBusinessException exception = assertThrows(PaymentPlatformBusinessException.class,
+				() -> orchestrator.validate(new PaymentRequest()));
+
+		assertEquals(BusinessExceptionCode.REQUEST_VALIDATION_FAILED.getCode(), exception.getCode());
+		assertEquals("Request validation failed for PaymentRequest: Currency is invalid.",
+				exception.getMessage());
+	}
+
 	private PaymentValidator<PaymentRequest> paymentRequestValidator(Runnable action) {
 		return new PaymentValidator<>() {
 			@Override
