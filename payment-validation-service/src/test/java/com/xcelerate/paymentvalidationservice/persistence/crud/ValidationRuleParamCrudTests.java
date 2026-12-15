@@ -3,14 +3,15 @@ package com.xcelerate.paymentvalidationservice.persistence.crud;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import jakarta.persistence.EntityNotFoundException;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.xcelerate.commonservice.exception.PaymentPlatformNotFoundException;
+import com.xcelerate.paymentvalidationservice.exception.NotFoundExceptionCode;
 import com.xcelerate.paymentvalidationservice.persistence.entity.ValidationRule;
 import com.xcelerate.paymentvalidationservice.persistence.entity.ValidationRuleParam;
 
@@ -41,6 +42,8 @@ class ValidationRuleParamCrudTests {
 		ValidationRuleParam created = validationRuleParamCrud.create(param);
 		assertNotNull(created.getId());
 		assertNotNull(created.getCreatedAt());
+		assertTrue(validationRuleParamCrud.findAll().stream()
+				.anyMatch(found -> found.getId().equals(created.getId())));
 
 		ValidationRuleParam update = new ValidationRuleParam();
 		update.setValidationRule(createdRule);
@@ -49,8 +52,9 @@ class ValidationRuleParamCrudTests {
 		assertEquals("8", validationRuleParamCrud.update(created.getId(), update).getParamValue());
 
 		validationRuleParamCrud.delete(created.getId());
-		assertThrows(EntityNotFoundException.class,
+		PaymentPlatformNotFoundException exception = assertThrows(PaymentPlatformNotFoundException.class,
 				() -> validationRuleParamCrud.findById(created.getId()));
+		assertEquals(NotFoundExceptionCode.VALIDATION_RULE_PARAM_NOT_FOUND.getCode(), exception.getCode());
 		validationRuleCrud.delete(createdRule.getId());
 	}
 }

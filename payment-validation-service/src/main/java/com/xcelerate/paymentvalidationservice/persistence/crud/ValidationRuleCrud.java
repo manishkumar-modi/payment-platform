@@ -2,11 +2,11 @@ package com.xcelerate.paymentvalidationservice.persistence.crud;
 
 import java.util.List;
 
-import jakarta.persistence.EntityNotFoundException;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.xcelerate.commonservice.exception.PaymentPlatformNotFoundException;
+import com.xcelerate.paymentvalidationservice.exception.NotFoundExceptionCode;
 import com.xcelerate.paymentvalidationservice.persistence.entity.ValidationRule;
 import com.xcelerate.paymentvalidationservice.persistence.repository.ValidationRuleRepository;
 import lombok.RequiredArgsConstructor;
@@ -46,12 +46,13 @@ public class ValidationRuleCrud {
 	 *
 	 * @param id rule identifier
 	 * @return the matching rule
-	 * @throws EntityNotFoundException if no matching rule exists
+	 * @throws PaymentPlatformNotFoundException if no matching rule exists
 	 */
 	@Transactional(readOnly = true)
 	public ValidationRule findById(Long id) {
 		return repository.findById(id)
-				.orElseThrow(() -> new EntityNotFoundException("Validation rule not found: " + id));
+				.orElseThrow(() -> new PaymentPlatformNotFoundException(
+						NotFoundExceptionCode.VALIDATION_RULE_NOT_FOUND, id));
 	}
 
 	/**
@@ -60,7 +61,7 @@ public class ValidationRuleCrud {
 	 * @param id identifier of the rule to update
 	 * @param rule rule containing the replacement values
 	 * @return the updated rule
-	 * @throws EntityNotFoundException if no matching rule exists
+	 * @throws PaymentPlatformNotFoundException if no matching rule exists
 	 */
 	public ValidationRule update(Long id, ValidationRule rule) {
 		ValidationRule existing = findById(id);
@@ -74,7 +75,7 @@ public class ValidationRuleCrud {
 	 * Deletes a validation rule.
 	 *
 	 * @param id identifier of the rule to delete
-	 * @throws EntityNotFoundException if no matching rule exists
+	 * @throws PaymentPlatformNotFoundException if no matching rule exists
 	 */
 	public void delete(Long id) {
 		repository.delete(findById(id));

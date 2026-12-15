@@ -3,11 +3,11 @@ package com.xcelerate.paymentvalidationservice.persistence.crud;
 import java.util.List;
 import java.util.Optional;
 
-import jakarta.persistence.EntityNotFoundException;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.xcelerate.commonservice.exception.PaymentPlatformNotFoundException;
+import com.xcelerate.paymentvalidationservice.exception.NotFoundExceptionCode;
 import com.xcelerate.paymentvalidationservice.persistence.entity.MerchantPaymentRequest;
 import com.xcelerate.paymentvalidationservice.persistence.repository.MerchantPaymentRequestRepository;
 import lombok.RequiredArgsConstructor;
@@ -47,12 +47,13 @@ public class MerchantPaymentRequestCrud {
 	 *
 	 * @param id request identifier
 	 * @return the matching request
-	 * @throws EntityNotFoundException if no matching request exists
+	 * @throws PaymentPlatformNotFoundException if no matching request exists
 	 */
 	@Transactional(readOnly = true)
 	public MerchantPaymentRequest findById(Long id) {
 		return repository.findById(id)
-				.orElseThrow(() -> new EntityNotFoundException("Merchant payment request not found: " + id));
+				.orElseThrow(() -> new PaymentPlatformNotFoundException(
+						NotFoundExceptionCode.MERCHANT_PAYMENT_REQUEST_NOT_FOUND, id));
 	}
 
 	/**
@@ -72,7 +73,7 @@ public class MerchantPaymentRequestCrud {
 	 * @param id identifier of the request to update
 	 * @param request request containing the replacement values
 	 * @return the updated request
-	 * @throws EntityNotFoundException if no matching request exists
+	 * @throws PaymentPlatformNotFoundException if no matching request exists
 	 */
 	public MerchantPaymentRequest update(Long id, MerchantPaymentRequest request) {
 		MerchantPaymentRequest existing = findById(id);
@@ -86,7 +87,7 @@ public class MerchantPaymentRequestCrud {
 	 * Deletes a merchant payment request.
 	 *
 	 * @param id identifier of the request to delete
-	 * @throws EntityNotFoundException if no matching request exists
+	 * @throws PaymentPlatformNotFoundException if no matching request exists
 	 */
 	public void delete(Long id) {
 		repository.delete(findById(id));

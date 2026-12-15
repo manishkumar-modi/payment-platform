@@ -5,13 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import jakarta.persistence.EntityNotFoundException;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.xcelerate.commonservice.exception.PaymentPlatformNotFoundException;
+import com.xcelerate.paymentvalidationservice.exception.NotFoundExceptionCode;
 import com.xcelerate.paymentvalidationservice.persistence.entity.MerchantPaymentRequest;
 
 /**
@@ -46,8 +46,9 @@ class MerchantPaymentRequestCrudTests {
 		assertEquals("merchant-ref-2", updated.getMerchantTxnReference());
 
 		merchantPaymentRequestCrud.delete(created.getId());
-		assertThrows(EntityNotFoundException.class,
+		PaymentPlatformNotFoundException exception = assertThrows(PaymentPlatformNotFoundException.class,
 				() -> merchantPaymentRequestCrud.findById(created.getId()));
+		assertEquals(NotFoundExceptionCode.MERCHANT_PAYMENT_REQUEST_NOT_FOUND.getCode(), exception.getCode());
 		assertTrue(merchantPaymentRequestCrud.findByMerchantTxnReference("merchant-ref-2").isEmpty());
 	}
 }

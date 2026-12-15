@@ -2,11 +2,11 @@ package com.xcelerate.paymentvalidationservice.persistence.crud;
 
 import java.util.List;
 
-import jakarta.persistence.EntityNotFoundException;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.xcelerate.commonservice.exception.PaymentPlatformNotFoundException;
+import com.xcelerate.paymentvalidationservice.exception.NotFoundExceptionCode;
 import com.xcelerate.paymentvalidationservice.persistence.entity.ValidationRuleParam;
 import com.xcelerate.paymentvalidationservice.persistence.repository.ValidationRuleParamRepository;
 import lombok.RequiredArgsConstructor;
@@ -46,12 +46,13 @@ public class ValidationRuleParamCrud {
 	 *
 	 * @param id parameter identifier
 	 * @return the matching parameter
-	 * @throws EntityNotFoundException if no matching parameter exists
+	 * @throws PaymentPlatformNotFoundException if no matching parameter exists
 	 */
 	@Transactional(readOnly = true)
 	public ValidationRuleParam findById(Long id) {
 		return repository.findById(id)
-				.orElseThrow(() -> new EntityNotFoundException("Validation rule parameter not found: " + id));
+				.orElseThrow(() -> new PaymentPlatformNotFoundException(
+						NotFoundExceptionCode.VALIDATION_RULE_PARAM_NOT_FOUND, id));
 	}
 
 	/**
@@ -60,7 +61,7 @@ public class ValidationRuleParamCrud {
 	 * @param id identifier of the parameter to update
 	 * @param param parameter containing the replacement values
 	 * @return the updated parameter
-	 * @throws EntityNotFoundException if no matching parameter exists
+	 * @throws PaymentPlatformNotFoundException if no matching parameter exists
 	 */
 	public ValidationRuleParam update(Long id, ValidationRuleParam param) {
 		ValidationRuleParam existing = findById(id);
@@ -74,7 +75,7 @@ public class ValidationRuleParamCrud {
 	 * Deletes a validation rule parameter.
 	 *
 	 * @param id identifier of the parameter to delete
-	 * @throws EntityNotFoundException if no matching parameter exists
+	 * @throws PaymentPlatformNotFoundException if no matching parameter exists
 	 */
 	public void delete(Long id) {
 		repository.delete(findById(id));

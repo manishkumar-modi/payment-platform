@@ -1,6 +1,7 @@
 package com.xcelerate.commonservice.exception.handler;
 
 import com.xcelerate.commonservice.exception.PaymentPlatformBusinessException;
+import com.xcelerate.commonservice.exception.PaymentPlatformNotFoundException;
 import com.xcelerate.commonservice.exception.PaymentPlatformSystemException;
 import com.xcelerate.commonservice.exception.dto.ErrorResponse;
 
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
- * Maps PaymentPlatform business and system exceptions to HTTP error responses.
+ * Maps PaymentPlatform business, not-found, and system exceptions to HTTP error responses.
  */
 @Slf4j
 @RestControllerAdvice
@@ -30,6 +31,21 @@ public class PaymentPlatformExceptionHandler extends ResponseEntityExceptionHand
 		log.error("Payment platform business exception: code={}, message={}",
 				exception.getCode(), exception.getMessage());
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+				.body(new ErrorResponse(exception.getCode(), exception.getMessage()));
+	}
+
+	/**
+	 * Handles a PaymentPlatformNotFoundException with an HTTP 404 response.
+	 *
+	 * @param exception not-found exception
+	 * @return HTTP 404 response containing the PaymentPlatform error code and message
+	 */
+	@ExceptionHandler(PaymentPlatformNotFoundException.class)
+	public ResponseEntity<ErrorResponse> handlePaymentPlatformNotFoundException(
+			PaymentPlatformNotFoundException exception) {
+		log.error("Payment platform not-found exception: code={}, message={}",
+				exception.getCode(), exception.getMessage());
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
 				.body(new ErrorResponse(exception.getCode(), exception.getMessage()));
 	}
 
