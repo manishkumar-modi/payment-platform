@@ -22,4 +22,15 @@ public class PaymentPlatformBusinessException extends PaymentPlatformException {
 		super(code, message);
 	}
 
+	/**
+	 * Creates a business exception from a shared exception-code definition.
+	 *
+	 * @param code exception code and message template
+	 * @param messageArguments values used to format the message
+	 */
+	public PaymentPlatformBusinessException(PaymentPlatformExceptionCode code,
+			Object... messageArguments) {
+		super(code.getCode(), code.getMessage(messageArguments));
+	}
+
 }

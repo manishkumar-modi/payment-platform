@@ -1,9 +1,11 @@
 package com.xcelerate.paymentvalidationservice.exception;
 
+import com.xcelerate.commonservice.exception.PaymentPlatformExceptionCode;
+
 /**
  * Stable error codes for payment validation business failures.
  */
-public enum BusinessExceptionCode {
+public enum BusinessExceptionCode implements PaymentPlatformExceptionCode {
 
 	REQUEST_REQUIRED("PVS-001", "Request is required."),
 	PAYMENT_DETAILS_REQUIRED("PVS-002", "Payment details are required."),
@@ -19,10 +21,12 @@ public enum BusinessExceptionCode {
 		this.messageTemplate = messageTemplate;
 	}
 
+	@Override
 	public String getCode() {
 		return code;
 	}
 
+	@Override
 	public String getMessage(Object... arguments) {
 		return messageTemplate.formatted(arguments);
 	}

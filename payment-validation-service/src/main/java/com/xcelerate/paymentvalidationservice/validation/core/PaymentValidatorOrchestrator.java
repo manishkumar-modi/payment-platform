@@ -27,7 +27,7 @@ public class PaymentValidatorOrchestrator {
 	 */
 	public void validate(Object request) {
 		if (request == null) {
-			throw businessException(BusinessExceptionCode.REQUEST_REQUIRED);
+			throw new PaymentPlatformBusinessException(BusinessExceptionCode.REQUEST_REQUIRED);
 		}
 
 		List<String> validationErrors = new ArrayList<>();
@@ -49,13 +49,9 @@ public class PaymentValidatorOrchestrator {
 			if (validationErrors.size() == 1 && businessExceptions.size() == 1) {
 				throw businessExceptions.get(0);
 			}
-			throw businessException(BusinessExceptionCode.REQUEST_VALIDATION_FAILED,
+			throw new PaymentPlatformBusinessException(BusinessExceptionCode.REQUEST_VALIDATION_FAILED,
 					request.getClass().getSimpleName(), String.join("; ", validationErrors));
 		}
-	}
-
-	private PaymentPlatformBusinessException businessException(BusinessExceptionCode code, Object... messageArguments) {
-		return new PaymentPlatformBusinessException(code.getCode(), code.getMessage(messageArguments));
 	}
 
 	/**
