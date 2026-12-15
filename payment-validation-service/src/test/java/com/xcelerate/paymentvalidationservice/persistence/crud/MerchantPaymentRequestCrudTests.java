@@ -3,6 +3,7 @@ package com.xcelerate.paymentvalidationservice.persistence.crud;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -34,6 +35,8 @@ class MerchantPaymentRequestCrudTests {
 		assertNotNull(created.getId());
 		assertNotNull(created.getCreatedAt());
 		assertEquals(created.getId(), merchantPaymentRequestCrud.findAll().get(0).getId());
+		assertEquals(created.getId(), merchantPaymentRequestCrud
+				.findByMerchantTxnReference("merchant-ref-1").orElseThrow().getId());
 
 		MerchantPaymentRequest update = new MerchantPaymentRequest();
 		update.setEndUserId("user-2");
@@ -45,5 +48,6 @@ class MerchantPaymentRequestCrudTests {
 		merchantPaymentRequestCrud.delete(created.getId());
 		assertThrows(EntityNotFoundException.class,
 				() -> merchantPaymentRequestCrud.findById(created.getId()));
+		assertTrue(merchantPaymentRequestCrud.findByMerchantTxnReference("merchant-ref-2").isEmpty());
 	}
 }
