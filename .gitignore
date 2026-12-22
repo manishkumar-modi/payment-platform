@@ -113,5 +113,5 @@ ehthumbs.db
 # Gradle Wrapper (optional - uncomment to track wrapper)
 # ============================================
 # gradle-app.setting
-# !gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.jar
 # !gradle-wrapper.properties
