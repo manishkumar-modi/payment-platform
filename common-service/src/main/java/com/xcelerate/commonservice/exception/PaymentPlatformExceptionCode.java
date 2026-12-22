@@ -5,7 +5,18 @@ package com.xcelerate.commonservice.exception;
  */
 public interface PaymentPlatformExceptionCode {
 
-	String getCode();
+    /**
+     * Returns the stable external identifier for this error.
+     *
+     * @return error code
+     */
+    String getCode();
 
-	String getMessage(Object... arguments);
+    /**
+     * Formats this error's message using the supplied arguments.
+     *
+     * @param arguments values inserted into the message template
+     * @return formatted error message
+     */
+    String getMessage(Object... arguments);
 }

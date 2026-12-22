@@ -19,40 +19,52 @@ import lombok.Setter;
  */
 @Entity
 @Table(name = "merchant_payment_requests", uniqueConstraints = {
-		@UniqueConstraint(name = "uk_merchant_txn_reference", columnNames = "merchant_txn_reference") })
+        @UniqueConstraint(name = "uk_merchant_txn_reference",
+                columnNames = "merchant_txn_reference") })
 @Getter
 @Setter
 public class MerchantPaymentRequest {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+    /** Maximum stored length for end-user and transaction identifiers. */
+    private static final int MAX_IDENTIFIER_LENGTH = 100;
 
-	@Column(name = "end_user_id", length = 100)
-	private String endUserId;
+    /** Database identifier of the persisted request. */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-	@Column(name = "merchant_txn_reference", length = 100, nullable = false)
-	private String merchantTxnReference;
+    /** Identifier of the end user who submitted the request. */
+    @Column(name = "end_user_id", length = MAX_IDENTIFIER_LENGTH)
+    private String endUserId;
 
-	@Column(name = "transaction_request", columnDefinition = "TEXT")
-	private String transactionRequest;
+    /** Merchant's unique reference for this transaction. */
+    @Column(name = "merchant_txn_reference", length = MAX_IDENTIFIER_LENGTH,
+            nullable = false)
+    private String merchantTxnReference;
 
-	@Column(name = "created_at", nullable = false, updatable = false, columnDefinition = "TIMESTAMP(2)")
-	private LocalDateTime createdAt;
+    /** Serialized payment request used for duplicate detection. */
+    @Column(name = "transaction_request", columnDefinition = "TEXT")
+    private String transactionRequest;
 
-	@Column(name = "updated_at", nullable = false, columnDefinition = "TIMESTAMP(2)")
-	private LocalDateTime updatedAt;
+    /** Time when this record was first persisted. */
+    @Column(name = "created_at", nullable = false, updatable = false,
+            columnDefinition = "TIMESTAMP(2)")
+    private LocalDateTime createdAt;
 
-	@PrePersist
-	void onCreate() {
-		// Use one timestamp for both audit fields when the entity is first persisted.
-		LocalDateTime now = LocalDateTime.now();
-		createdAt = now;
-		updatedAt = now;
-	}
+    /** Time when this record was last modified. */
+    @Column(name = "updated_at", nullable = false,
+            columnDefinition = "TIMESTAMP(2)")
+    private LocalDateTime updatedAt;
 
-	@PreUpdate
-	void onUpdate() {
-		updatedAt = LocalDateTime.now();
-	}
+    @PrePersist
+    final void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    final void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

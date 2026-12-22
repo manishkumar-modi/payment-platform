@@ -13,19 +13,19 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest
 class PaymentValidationServiceApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
+    @Test
+    void contextLoads() {
+    }
 
-	@Test
-	void mainDelegatesToSpringApplication() {
-		String[] args = { "--spring.main.banner-mode=off" };
-		try (MockedStatic<SpringApplication> springApplication = mockStatic(SpringApplication.class)) {
-			PaymentValidationServiceApplication.main(args);
+    @Test
+    void mainDelegatesToSpringApplication() {
+        String[] args = {"--spring.main.banner-mode=off"};
+        try (MockedStatic<SpringApplication> springApplication = mockStatic(SpringApplication.class)) {
+            PaymentValidationServiceApplication.main(args);
 
-			springApplication.verify(
-					() -> SpringApplication.run(PaymentValidationServiceApplication.class, args));
-		}
-	}
+            springApplication.verify(
+                    () -> SpringApplication.run(PaymentValidationServiceApplication.class, args));
+        }
+    }
 
 }

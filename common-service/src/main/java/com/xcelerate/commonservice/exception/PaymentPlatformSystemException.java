@@ -12,15 +12,16 @@ import lombok.extern.slf4j.Slf4j;
 @ToString(callSuper = true)
 public class PaymentPlatformSystemException extends PaymentPlatformException {
 
-	/**
-	 * Creates a PaymentPlatform system exception with an error code, message, and cause.
-	 *
-	 * @param code PaymentPlatform error code
-	 * @param message description of the system failure
-	 * @param exception underlying cause of the failure
-	 */
-	public PaymentPlatformSystemException(String code, String message, Exception exception) {
-		super(code, message, exception);
-	}
+    /**
+     * Creates a PaymentPlatform system exception with an error code, message, and cause.
+     *
+     * @param code PaymentPlatform error code
+     * @param message description of the system failure
+     * @param exception underlying cause of the failure
+     */
+    public PaymentPlatformSystemException(final String code, final String message,
+            final Exception exception) {
+        super(code, message, exception);
+    }
 
 }   

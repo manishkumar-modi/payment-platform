@@ -16,13 +16,20 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class MerchantPaymentRequestMapper {
 
-	private final ObjectMapper objectMapper;
+    /** Serializer used to retain the original payment request. */
+    private final ObjectMapper objectMapper;
 
-	public MerchantPaymentRequest toEntity(PaymentRequest paymentRequest) {
-		MerchantPaymentRequest merchantPaymentRequest = new MerchantPaymentRequest();
-		merchantPaymentRequest.setEndUserId(paymentRequest.getUser().getEndUserId());
-		merchantPaymentRequest.setMerchantTxnReference(paymentRequest.getPayment().getMerchantTransactionReference());
-		merchantPaymentRequest.setTransactionRequest(objectMapper.valueToTree(paymentRequest).toString());
-		return merchantPaymentRequest;
-	}
+    /**
+     * Creates a persistence entity containing the request identity and serialized payload.
+     *
+     * @param paymentRequest request to map
+     * @return entity representing the request
+     */
+    public final MerchantPaymentRequest toEntity(final PaymentRequest paymentRequest) {
+        MerchantPaymentRequest merchantPaymentRequest = new MerchantPaymentRequest();
+        merchantPaymentRequest.setEndUserId(paymentRequest.getUser().getEndUserId());
+        merchantPaymentRequest.setMerchantTxnReference(paymentRequest.getPayment().getMerchantTransactionReference());
+        merchantPaymentRequest.setTransactionRequest(objectMapper.valueToTree(paymentRequest).toString());
+        return merchantPaymentRequest;
+    }
 }

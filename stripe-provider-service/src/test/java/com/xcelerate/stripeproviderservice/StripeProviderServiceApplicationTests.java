@@ -13,18 +13,18 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest
 class StripeProviderServiceApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
+    @Test
+    void contextLoads() {
+    }
 
-	@Test
-	void mainDelegatesToSpringApplication() {
-		String[] args = { "--spring.main.banner-mode=off" };
-		try (MockedStatic<SpringApplication> springApplication = mockStatic(SpringApplication.class)) {
-			StripeProviderServiceApplication.main(args);
+    @Test
+    void mainDelegatesToSpringApplication() {
+        String[] args = {"--spring.main.banner-mode=off"};
+        try (MockedStatic<SpringApplication> springApplication = mockStatic(SpringApplication.class)) {
+            StripeProviderServiceApplication.main(args);
 
-			springApplication.verify(() -> SpringApplication.run(StripeProviderServiceApplication.class, args));
-		}
-	}
+            springApplication.verify(() -> SpringApplication.run(StripeProviderServiceApplication.class, args));
+        }
+    }
 
 }

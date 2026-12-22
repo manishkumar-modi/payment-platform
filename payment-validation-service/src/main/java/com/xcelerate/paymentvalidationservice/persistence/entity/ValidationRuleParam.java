@@ -25,36 +25,48 @@ import lombok.Setter;
 @Setter
 public class ValidationRuleParam {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+    /** Maximum number of characters in a parameter name or value. */
+    private static final int MAX_PARAMETER_LENGTH = 200;
 
-	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-	@JoinColumn(name = "validation_rule_id", nullable = false)
-	private ValidationRule validationRule;
+    /** Database identifier of the parameter. */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-	@Column(name = "param_name", length = 200, nullable = false)
-	private String paramName;
+    /** Rule that owns this parameter. */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "validation_rule_id", nullable = false)
+    private ValidationRule validationRule;
 
-	@Column(name = "param_value", length = 200, nullable = false)
-	private String paramValue;
+    /** Name of this configurable parameter. */
+    @Column(name = "param_name", length = MAX_PARAMETER_LENGTH,
+            nullable = false)
+    private String paramName;
 
-	@Column(name = "created_at", nullable = false, updatable = false, columnDefinition = "TIMESTAMP(2)")
-	private LocalDateTime createdAt;
+    /** Value assigned to this configurable parameter. */
+    @Column(name = "param_value", length = MAX_PARAMETER_LENGTH,
+            nullable = false)
+    private String paramValue;
 
-	@Column(name = "updated_at", nullable = false, columnDefinition = "TIMESTAMP(2)")
-	private LocalDateTime updatedAt;
+    /** Time when this parameter was first persisted. */
+    @Column(name = "created_at", nullable = false, updatable = false,
+            columnDefinition = "TIMESTAMP(2)")
+    private LocalDateTime createdAt;
 
-	@PrePersist
-	void onCreate() {
-		// Use one timestamp for both audit fields when the entity is first persisted.
-		LocalDateTime now = LocalDateTime.now();
-		createdAt = now;
-		updatedAt = now;
-	}
+    /** Time when this parameter was last modified. */
+    @Column(name = "updated_at", nullable = false,
+            columnDefinition = "TIMESTAMP(2)")
+    private LocalDateTime updatedAt;
 
-	@PreUpdate
-	void onUpdate() {
-		updatedAt = LocalDateTime.now();
-	}
+    @PrePersist
+    final void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    final void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

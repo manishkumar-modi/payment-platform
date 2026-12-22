@@ -11,33 +11,33 @@ import org.junit.jupiter.api.Test;
  */
 class PaymentRequestEntityTests {
 
-	@Test
-	void updatesValidationRuleUpdatedAt() {
-		ValidationRule rule = new ValidationRule();
-		rule.setUpdatedAt(LocalDateTime.now().minusDays(1));
+    @Test
+    void updatesValidationRuleUpdatedAt() {
+        ValidationRule rule = new ValidationRule();
+        rule.setUpdatedAt(LocalDateTime.now().minusDays(1));
 
-		rule.onUpdate();
+        rule.onUpdate();
 
-		assertTrue(rule.getUpdatedAt().isAfter(LocalDateTime.now().minusMinutes(1)));
-	}
+        assertTrue(rule.getUpdatedAt().isAfter(LocalDateTime.now().minusMinutes(1)));
+    }
 
-	@Test
-	void updatesValidationRuleParamUpdatedAt() {
-		ValidationRuleParam param = new ValidationRuleParam();
-		param.setUpdatedAt(LocalDateTime.now().minusDays(1));
+    @Test
+    void updatesValidationRuleParamUpdatedAt() {
+        ValidationRuleParam param = new ValidationRuleParam();
+        param.setUpdatedAt(LocalDateTime.now().minusDays(1));
 
-		param.onUpdate();
+        param.onUpdate();
 
-		assertTrue(param.getUpdatedAt().isAfter(LocalDateTime.now().minusMinutes(1)));
-	}
+        assertTrue(param.getUpdatedAt().isAfter(LocalDateTime.now().minusMinutes(1)));
+    }
 
-	@Test
-	void updatesMerchantPaymentRequestUpdatedAt() {
-		MerchantPaymentRequest request = new MerchantPaymentRequest();
-		request.setUpdatedAt(LocalDateTime.now().minusDays(1));
+    @Test
+    void updatesMerchantPaymentRequestUpdatedAt() {
+        MerchantPaymentRequest request = new MerchantPaymentRequest();
+        request.setUpdatedAt(LocalDateTime.now().minusDays(1));
 
-		request.onUpdate();
+        request.onUpdate();
 
-		assertTrue(request.getUpdatedAt().isAfter(LocalDateTime.now().minusMinutes(1)));
-	}
+        assertTrue(request.getUpdatedAt().isAfter(LocalDateTime.now().minusMinutes(1)));
+    }
 }

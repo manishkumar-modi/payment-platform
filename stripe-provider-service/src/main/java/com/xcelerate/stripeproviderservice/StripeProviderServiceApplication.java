@@ -7,15 +7,18 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * Entry point for the Stripe provider service.
  */
 @SpringBootApplication
-public class StripeProviderServiceApplication {
+public final class StripeProviderServiceApplication {
 
-	/**
-	 * Starts the Stripe provider service.
-	 *
-	 * @param args application arguments supplied by the JVM
-	 */
-	public static void main(String[] args) {
-		SpringApplication.run(StripeProviderServiceApplication.class, args);
-	}
+    private StripeProviderServiceApplication() {
+    }
+
+    /**
+     * Starts the Stripe provider service.
+     *
+     * @param args application arguments supplied by the JVM
+     */
+    public static void main(final String[] args) {
+        SpringApplication.run(StripeProviderServiceApplication.class, args);
+    }
 
 }

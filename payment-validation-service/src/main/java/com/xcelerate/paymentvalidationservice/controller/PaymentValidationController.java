@@ -18,15 +18,16 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PaymentValidationController {
 
-	private final PaymentValidationService paymentValidationService;
+    /** Service that validates and persists incoming payment requests. */
+    private final PaymentValidationService paymentValidationService;
 
-	/**
-	 * Validates a payment request.
-	 *
-	 * @param paymentRequest payment request from the request body
-	 */
-	@PostMapping("/paymentRequest")
-	public void paymentRequestValidate(@RequestBody PaymentRequest paymentRequest) {
-		paymentValidationService.paymentRequestValidate(paymentRequest);
-	}
+    /**
+     * Validates a payment request.
+     *
+     * @param paymentRequest payment request from the request body
+     */
+    @PostMapping("/paymentRequest")
+    public void paymentRequestValidate(@RequestBody final PaymentRequest paymentRequest) {
+        paymentValidationService.paymentRequestValidate(paymentRequest);
+    }
 }

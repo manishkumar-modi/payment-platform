@@ -22,43 +22,56 @@ import lombok.Setter;
  */
 @Entity
 @Table(name = "validation_rules", uniqueConstraints = {
-		@UniqueConstraint(name = "uk_validator_name", columnNames = "validator_name") })
+        @UniqueConstraint(name = "uk_validator_name",
+                columnNames = "validator_name") })
 @Getter
 @Setter
 public class ValidationRule {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+    /** Maximum number of characters in a validator name. */
+    private static final int MAX_VALIDATOR_NAME_LENGTH = 50;
 
-	@Column(name = "validator_name", length = 50, nullable = false)
-	private String validatorName;
+    /** Database identifier of the validation rule. */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-	@Column(name = "is_active", nullable = false)
-	private Boolean active = true;
+    /** Name of the validator configured by this rule. */
+    @Column(name = "validator_name", length = MAX_VALIDATOR_NAME_LENGTH,
+            nullable = false)
+    private String validatorName;
 
-	@Column(nullable = false)
-	private Short priority;
+    /** Whether the validation rule is enabled. */
+    @Column(name = "is_active", nullable = false)
+    private Boolean active = true;
 
-	@Column(name = "created_at", nullable = false, updatable = false, columnDefinition = "TIMESTAMP(2)")
-	private LocalDateTime createdAt;
+    /** Order in which this rule is considered by the validation pipeline. */
+    @Column(nullable = false)
+    private Short priority;
 
-	@Column(name = "updated_at", nullable = false, columnDefinition = "TIMESTAMP(2)")
-	private LocalDateTime updatedAt;
+    /** Time when this rule was first persisted. */
+    @Column(name = "created_at", nullable = false, updatable = false,
+            columnDefinition = "TIMESTAMP(2)")
+    private LocalDateTime createdAt;
 
-	@OneToMany(mappedBy = "validationRule")
-	private List<ValidationRuleParam> params = new ArrayList<>();
+    /** Time when this rule was last modified. */
+    @Column(name = "updated_at", nullable = false,
+            columnDefinition = "TIMESTAMP(2)")
+    private LocalDateTime updatedAt;
 
-	@PrePersist
-	void onCreate() {
-		// Use one timestamp for both audit fields when the entity is first persisted.
-		LocalDateTime now = LocalDateTime.now();
-		createdAt = now;
-		updatedAt = now;
-	}
+    /** Parameters associated with this validation rule. */
+    @OneToMany(mappedBy = "validationRule")
+    private List<ValidationRuleParam> params = new ArrayList<>();
 
-	@PreUpdate
-	void onUpdate() {
-		updatedAt = LocalDateTime.now();
-	}
+    @PrePersist
+    final void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    final void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

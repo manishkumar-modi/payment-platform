@@ -19,65 +19,66 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ValidationRuleCrud {
 
-	private final ValidationRuleRepository repository;
+    /** Repository used to persist validation rules. */
+    private final ValidationRuleRepository repository;
 
-	/**
-	 * Persists a new validation rule.
-	 *
-	 * @param rule rule to persist
-	 * @return the persisted rule
-	 */
-	public ValidationRule create(ValidationRule rule) {
-		return repository.save(rule);
-	}
+    /**
+     * Persists a new validation rule.
+     *
+     * @param rule rule to persist
+     * @return the persisted rule
+     */
+    public ValidationRule create(final ValidationRule rule) {
+        return repository.save(rule);
+    }
 
-	/**
-	 * Retrieves all validation rules.
-	 *
-	 * @return all validation rules
-	 */
-	@Transactional(readOnly = true)
-	public List<ValidationRule> findAll() {
-		return repository.findAll();
-	}
+    /**
+     * Retrieves all validation rules.
+     *
+     * @return all validation rules
+     */
+    @Transactional(readOnly = true)
+    public List<ValidationRule> findAll() {
+        return repository.findAll();
+    }
 
-	/**
-	 * Retrieves a validation rule by its identifier.
-	 *
-	 * @param id rule identifier
-	 * @return the matching rule
-	 * @throws PaymentPlatformNotFoundException if no matching rule exists
-	 */
-	@Transactional(readOnly = true)
-	public ValidationRule findById(Long id) {
-		return repository.findById(id)
-				.orElseThrow(() -> new PaymentPlatformNotFoundException(
-						NotFoundExceptionCode.VALIDATION_RULE_NOT_FOUND, id));
-	}
+    /**
+     * Retrieves a validation rule by its identifier.
+     *
+     * @param id rule identifier
+     * @return the matching rule
+     * @throws PaymentPlatformNotFoundException if no matching rule exists
+     */
+    @Transactional(readOnly = true)
+    public ValidationRule findById(final Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new PaymentPlatformNotFoundException(
+                        NotFoundExceptionCode.VALIDATION_RULE_NOT_FOUND, id));
+    }
 
-	/**
-	 * Updates mutable fields on an existing validation rule.
-	 *
-	 * @param id identifier of the rule to update
-	 * @param rule rule containing the replacement values
-	 * @return the updated rule
-	 * @throws PaymentPlatformNotFoundException if no matching rule exists
-	 */
-	public ValidationRule update(Long id, ValidationRule rule) {
-		ValidationRule existing = findById(id);
-		existing.setValidatorName(rule.getValidatorName());
-		existing.setActive(rule.getActive());
-		existing.setPriority(rule.getPriority());
-		return repository.save(existing);
-	}
+    /**
+     * Updates mutable fields on an existing validation rule.
+     *
+     * @param id identifier of the rule to update
+     * @param rule rule containing the replacement values
+     * @return the updated rule
+     * @throws PaymentPlatformNotFoundException if no matching rule exists
+     */
+    public ValidationRule update(final Long id, final ValidationRule rule) {
+        ValidationRule existing = findById(id);
+        existing.setValidatorName(rule.getValidatorName());
+        existing.setActive(rule.getActive());
+        existing.setPriority(rule.getPriority());
+        return repository.save(existing);
+    }
 
-	/**
-	 * Deletes a validation rule.
-	 *
-	 * @param id identifier of the rule to delete
-	 * @throws PaymentPlatformNotFoundException if no matching rule exists
-	 */
-	public void delete(Long id) {
-		repository.delete(findById(id));
-	}
+    /**
+     * Deletes a validation rule.
+     *
+     * @param id identifier of the rule to delete
+     * @throws PaymentPlatformNotFoundException if no matching rule exists
+     */
+    public void delete(final Long id) {
+        repository.delete(findById(id));
+    }
 }

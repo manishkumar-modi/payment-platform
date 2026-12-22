@@ -11,14 +11,13 @@ import org.springframework.boot.SpringApplication;
  */
 class CommonServiceApplicationTests {
 
-	@Test
-	void mainDelegatesToSpringApplication() {
-		String[] args = { "--spring.main.banner-mode=off" };
-		new CommonServiceApplication();
-		try (MockedStatic<SpringApplication> springApplication = mockStatic(SpringApplication.class)) {
-			CommonServiceApplication.main(args);
+    @Test
+    void mainDelegatesToSpringApplication() {
+        String[] args = {"--spring.main.banner-mode=off"};
+        try (MockedStatic<SpringApplication> springApplication = mockStatic(SpringApplication.class)) {
+            CommonServiceApplication.main(args);
 
-			springApplication.verify(() -> SpringApplication.run(CommonServiceApplication.class, args));
-		}
-	}
+            springApplication.verify(() -> SpringApplication.run(CommonServiceApplication.class, args));
+        }
+    }
 }

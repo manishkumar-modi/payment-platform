@@ -13,73 +13,96 @@ import lombok.Setter;
 @Setter
 public class PaymentRequest {
 
-	private User user;
+    /** User information associated with the payment. */
+    private User user;
 
-	private Payment payment;
+    /** Payment details to validate. */
+    private Payment payment;
 
-	/**
-	 * User data included in the payment request.
-	 */
-	@Getter
-	@Setter
-	public static class User {
+    /**
+     * User data included in the payment request.
+     */
+    @Getter
+    @Setter
+    public static class User {
 
-		private String endUserId;
+        /** Merchant-defined identifier for the end user. */
+        private String endUserId;
 
-		private String firstName;
+        /** Given name of the end user. */
+        private String firstName;
 
-		private String lastName;
+        /** Family name of the end user. */
+        private String lastName;
 
-		private String email;
+        /** Contact email address of the end user. */
+        private String email;
 
-		private String phone;
+        /** Contact phone number of the end user. */
+        private String phone;
 
-		private String country;
+        /** Country associated with the end user. */
+        private String country;
 
-		private String locale;
-	}
+        /** Preferred locale of the end user. */
+        private String locale;
+    }
 
-	/**
-	 * Payment data included in the requested transaction.
-	 */
-	@Getter
-	@Setter
-	public static class Payment {
+    /**
+     * Payment data included in the requested transaction.
+     */
+    @Getter
+    @Setter
+    public static class Payment {
 
-		private BigDecimal totalAmount;
+        /** Total amount requested for payment. */
+        private BigDecimal totalAmount;
 
-		private String currency;
+        /** ISO currency code for the payment amount. */
+        private String currency;
 
-		private String type;
+        /** Category of the payment transaction. */
+        private String type;
 
-		private String method;
+        /** Payment method requested for the transaction. */
+        private String method;
 
-		private String provider;
+        /** Payment provider requested for the transaction. */
+        private String provider;
 
-		private String merchantTransactionReference;
+        /** Merchant's unique reference for this transaction. */
+        private String merchantTransactionReference;
 
-		private String cancelUrl;
+        /** URL to redirect to when the payment is cancelled. */
+        private String cancelUrl;
 
-		private String successUrl;
+        /** URL to redirect to when the payment succeeds. */
+        private String successUrl;
 
-		private String brandName;
+        /** Brand name presented during checkout. */
+        private String brandName;
 
-		private List<LineItem> lineItemList;
-	}
+        /** Products or services included in the payment. */
+        private List<LineItem> lineItemList;
+    }
 
-	/**
-	 * Item details included in a payment.
-	 */
-	@Getter
-	@Setter
-	public static class LineItem {
+    /**
+     * Item details included in a payment.
+     */
+    @Getter
+    @Setter
+    public static class LineItem {
 
-		private Integer quantity;
+        /** Number of units of this item. */
+        private Integer quantity;
 
-		private String currency;
+        /** ISO currency code for the item price. */
+        private String currency;
 
-		private String productName;
+        /** Name of the product or service. */
+        private String productName;
 
-		private BigDecimal unitAmount;
-	}
+        /** Price per unit of the product or service. */
+        private BigDecimal unitAmount;
+    }
 }

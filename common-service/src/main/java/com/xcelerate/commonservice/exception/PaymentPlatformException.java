@@ -12,39 +12,43 @@ import lombok.extern.slf4j.Slf4j;
 @ToString(callSuper = true)
 public class PaymentPlatformException extends RuntimeException {
 
-	private final String code;
-	private final String message;
-	private final Exception exception;
+    /** Stable external identifier for this exception. */
+    private final String code;
+    /** Human-readable description of this exception. */
+    private final String message;
+    /** Underlying cause, if one was supplied. */
+    private final Exception exception;
 
-	/**
-	 * Creates a PaymentPlatform exception without an underlying cause.
-	 *
-	 * @param code PaymentPlatform error code
-	 * @param message description of the error
-	 */
-	public PaymentPlatformException(String code, String message) {
-		super(message);
-		this.code = code;
-		this.message = message;
-		this.exception = null;
-		log.error("Payment platform exception: code={}, message={}, exception={}",
-				code, message, (Object) null);
-	}
+    /**
+     * Creates a PaymentPlatform exception without an underlying cause.
+     *
+     * @param errorCode PaymentPlatform error code
+     * @param errorMessage description of the error
+     */
+    public PaymentPlatformException(final String errorCode, final String errorMessage) {
+        super(errorMessage);
+        this.code = errorCode;
+        this.message = errorMessage;
+        this.exception = null;
+        log.error("Payment platform exception: code={}, message={}, exception={}",
+                errorCode, errorMessage, (Object) null);
+    }
 
-	/**
-	 * Creates a PaymentPlatform exception with an underlying cause.
-	 *
-	 * @param code PaymentPlatform error code
-	 * @param message description of the error
-	 * @param exception underlying cause of the error
-	 */
-	public PaymentPlatformException(String code, String message, Exception exception) {
-		super(message, exception);
-		this.code = code;
-		this.message = message;
-		this.exception = exception;
-		log.error("Payment platform exception: code={}, message={}, exception={}",
-				code, message, exception == null ? null : exception.toString(), exception);
-	}
+    /**
+     * Creates a PaymentPlatform exception with an underlying cause.
+     *
+     * @param errorCode PaymentPlatform error code
+     * @param errorMessage description of the error
+     * @param cause underlying cause of the error
+     */
+    public PaymentPlatformException(final String errorCode, final String errorMessage,
+            final Exception cause) {
+        super(errorMessage, cause);
+        this.code = errorCode;
+        this.message = errorMessage;
+        this.exception = cause;
+        log.error("Payment platform exception: code={}, message={}, exception={}",
+                errorCode, errorMessage, cause == null ? null : cause.toString(), cause);
+    }
 
 }

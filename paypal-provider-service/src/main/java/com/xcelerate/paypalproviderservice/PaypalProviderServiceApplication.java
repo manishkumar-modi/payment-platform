@@ -7,15 +7,18 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * Entry point for the PayPal provider service.
  */
 @SpringBootApplication
-public class PaypalProviderServiceApplication {
+public final class PaypalProviderServiceApplication {
 
-	/**
-	 * Starts the PayPal provider service.
-	 *
-	 * @param args application arguments supplied by the JVM
-	 */
-	public static void main(String[] args) {
-		SpringApplication.run(PaypalProviderServiceApplication.class, args);
-	}
+    private PaypalProviderServiceApplication() {
+    }
+
+    /**
+     * Starts the PayPal provider service.
+     *
+     * @param args application arguments supplied by the JVM
+     */
+    public static void main(final String[] args) {
+        SpringApplication.run(PaypalProviderServiceApplication.class, args);
+    }
 
 }

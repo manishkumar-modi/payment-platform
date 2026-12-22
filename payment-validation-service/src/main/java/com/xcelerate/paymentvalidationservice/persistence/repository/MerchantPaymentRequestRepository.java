@@ -9,7 +9,14 @@ import com.xcelerate.paymentvalidationservice.persistence.entity.MerchantPayment
 /**
  * Persistence operations for merchant payment requests.
  */
-public interface MerchantPaymentRequestRepository extends JpaRepository<MerchantPaymentRequest, Long> {
+public interface MerchantPaymentRequestRepository
+        extends JpaRepository<MerchantPaymentRequest, Long> {
 
-	Optional<MerchantPaymentRequest> findByMerchantTxnReference(String merchantTxnReference);
+    /**
+     * Finds a persisted request by its merchant transaction reference.
+     *
+     * @param merchantTxnReference merchant transaction reference to find
+     * @return matching request, if present
+     */
+    Optional<MerchantPaymentRequest> findByMerchantTxnReference(String merchantTxnReference);
 }

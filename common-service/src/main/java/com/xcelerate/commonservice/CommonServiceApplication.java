@@ -9,15 +9,18 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  */
 @Slf4j
 @SpringBootApplication
-public class CommonServiceApplication {
+public final class CommonServiceApplication {
 
-	/**
-	 * Starts the common service application.
-	 *
-	 * @param args application arguments supplied by the JVM
-	 */
-	public static void main(String[] args) {
-		SpringApplication.run(CommonServiceApplication.class, args);
-	}
+    private CommonServiceApplication() {
+    }
+
+    /**
+     * Starts the common service application.
+     *
+     * @param args application arguments supplied by the JVM
+     */
+    public static void main(final String[] args) {
+        SpringApplication.run(CommonServiceApplication.class, args);
+    }
 
 }

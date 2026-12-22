@@ -17,20 +17,24 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PaymentValidationService {
 
-	private final PaymentValidatorOrchestrator paymentValidatorOrchestrator;
-	private final MerchantPaymentRequestCrud merchantPaymentRequestCrud;
-	private final MerchantPaymentRequestMapper merchantPaymentRequestMapper;
+    /** Coordinates applicable validators for each request. */
+    private final PaymentValidatorOrchestrator paymentValidatorOrchestrator;
+    /** Persists payment requests after successful validation. */
+    private final MerchantPaymentRequestCrud merchantPaymentRequestCrud;
+    /** Maps request data to its persistence representation. */
+    private final MerchantPaymentRequestMapper merchantPaymentRequestMapper;
 
-	/**
-	 * Validates a payment request and persists it after validation succeeds.
-	 *
-	 * @param paymentRequest payment request to validate
-	 */
-	public void paymentRequestValidate(PaymentRequest paymentRequest) {
-		// Validate the payment request with all registered validators
-		paymentValidatorOrchestrator.validate(paymentRequest);
-		// Persist the payment request after validation
-		MerchantPaymentRequest merchantPaymentRequest = merchantPaymentRequestMapper.toEntity(paymentRequest);
-		merchantPaymentRequestCrud.create(merchantPaymentRequest);
-	}
+    /**
+     * Validates a payment request and persists it after validation succeeds.
+     *
+     * @param paymentRequest payment request to validate
+     */
+    public void paymentRequestValidate(final PaymentRequest paymentRequest) {
+        // Validate the payment request with all registered validators
+        paymentValidatorOrchestrator.validate(paymentRequest);
+        // Persist the payment request after validation
+        MerchantPaymentRequest merchantPaymentRequest =
+                merchantPaymentRequestMapper.toEntity(paymentRequest);
+        merchantPaymentRequestCrud.create(merchantPaymentRequest);
+    }
 }

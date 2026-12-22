@@ -16,79 +16,81 @@ import com.xcelerate.commonservice.exception.dto.ErrorDetail;
  */
 class PaymentPlatformBusinessExceptionTests {
 
-	@Test
-	void constructsExceptionFromCodeAndFormatsMessageArguments() {
-		PaymentPlatformBusinessException exception = new PaymentPlatformBusinessException(
-				TestExceptionCode.FAILURE, "input");
+    @Test
+    void constructsExceptionFromCodeAndFormatsMessageArguments() {
+        PaymentPlatformBusinessException exception = new PaymentPlatformBusinessException(
+                TestExceptionCode.FAILURE, "input");
 
-		assertEquals("TEST-001", exception.getCode());
-		assertEquals("Invalid input: input", exception.getMessage());
-	}
+        assertEquals("TEST-001", exception.getCode());
+        assertEquals("Invalid input: input", exception.getMessage());
+    }
 
-	@Test
-	void constructsExceptionFromCodeWithoutMessageArguments() {
-		PaymentPlatformBusinessException exception = new PaymentPlatformBusinessException(
-				TestExceptionCode.REQUEST_REQUIRED);
+    @Test
+    void constructsExceptionFromCodeWithoutMessageArguments() {
+        PaymentPlatformBusinessException exception = new PaymentPlatformBusinessException(
+                TestExceptionCode.REQUEST_REQUIRED);
 
-		assertEquals("TEST-002", exception.getCode());
-		assertEquals("Request is required.", exception.getMessage());
-		assertEquals(List.of(), exception.getErrors());
-	}
+        assertEquals("TEST-002", exception.getCode());
+        assertEquals("Request is required.", exception.getMessage());
+        assertEquals(List.of(), exception.getErrors());
+    }
 
-	@Test
-	void formatsMultipleMessageArguments() {
-		PaymentPlatformBusinessException exception = new PaymentPlatformBusinessException(
-				TestExceptionCode.INVALID_FIELD, "email", "address");
+    @Test
+    void formatsMultipleMessageArguments() {
+        PaymentPlatformBusinessException exception = new PaymentPlatformBusinessException(
+                TestExceptionCode.INVALID_FIELD, "email", "address");
 
-		assertEquals("TEST-003", exception.getCode());
-		assertEquals("Invalid email: address.", exception.getMessage());
-	}
+        assertEquals("TEST-003", exception.getCode());
+        assertEquals("Invalid email: address.", exception.getMessage());
+    }
 
-	@Test
-	void constructsExceptionWithImmutableFieldErrors() {
-		ErrorDetail detail = new ErrorDetail("user.email", "TEST-003", "Invalid email: address.");
-		List<ErrorDetail> errors = new ArrayList<>(List.of(detail));
-		PaymentPlatformBusinessException exception = new PaymentPlatformBusinessException(
-				errors, TestExceptionCode.INVALID_FIELD, "email", "address");
-		errors.clear();
+    @Test
+    void constructsExceptionWithImmutableFieldErrors() {
+        ErrorDetail detail = new ErrorDetail("user.email", "TEST-003", "Invalid email: address.");
+        List<ErrorDetail> errors = new ArrayList<>(List.of(detail));
+        PaymentPlatformBusinessException exception = new PaymentPlatformBusinessException(
+                errors, TestExceptionCode.INVALID_FIELD, "email", "address");
+        errors.clear();
 
-		assertEquals("TEST-003", exception.getCode());
-		assertEquals("Invalid email: address.", exception.getMessage());
-		assertEquals(List.of(detail), exception.getErrors());
-		assertThrows(UnsupportedOperationException.class,
-				() -> exception.getErrors().add(detail));
-	}
+        assertEquals("TEST-003", exception.getCode());
+        assertEquals("Invalid email: address.", exception.getMessage());
+        assertEquals(List.of(detail), exception.getErrors());
+        assertThrows(UnsupportedOperationException.class,
+                () -> exception.getErrors().add(detail));
+    }
 
-	@Test
-	void constructsSystemExceptionWithoutCause() {
-		PaymentPlatformSystemException exception = new PaymentPlatformSystemException(
-				"SYS-001", "System failure.", null);
+    @Test
+    void constructsSystemExceptionWithoutCause() {
+        PaymentPlatformSystemException exception = new PaymentPlatformSystemException(
+                "SYS-001", "System failure.", null);
 
-		assertEquals("SYS-001", exception.getCode());
-		assertNull(exception.getException());
-	}
+        assertEquals("SYS-001", exception.getCode());
+        assertNull(exception.getException());
+    }
 
-	private enum TestExceptionCode implements PaymentPlatformExceptionCode {
-		FAILURE("TEST-001", "Invalid input: %s"),
-		REQUEST_REQUIRED("TEST-002", "Request is required."),
-		INVALID_FIELD("TEST-003", "Invalid %s: %s.");
+    private enum TestExceptionCode implements PaymentPlatformExceptionCode {
+        FAILURE("TEST-001", "Invalid input: %s"),
+        REQUEST_REQUIRED("TEST-002", "Request is required."),
+        INVALID_FIELD("TEST-003", "Invalid %s: %s.");
 
-		private final String code;
-		private final String messageTemplate;
+        /** Stable error identifier used by these tests. */
+        private final String code;
+        /** Formatted message template used by these tests. */
+        private final String messageTemplate;
 
-		TestExceptionCode(String code, String messageTemplate) {
-			this.code = code;
-			this.messageTemplate = messageTemplate;
-		}
+        TestExceptionCode(final String errorCode, final String template) {
+            this.code = errorCode;
+            this.messageTemplate = template;
+        }
 
-		@Override
-		public String getCode() {
-			return code;
-		}
+        @Override
+        public String getCode() {
+            return code;
+        }
 
-		@Override
-		public String getMessage(Object... arguments) {
-			return messageTemplate.formatted(arguments);
-		}
-	}
+        @Override
+        public String getMessage(final Object... arguments) {
+            return messageTemplate.formatted(arguments);
+        }
+    }
 }

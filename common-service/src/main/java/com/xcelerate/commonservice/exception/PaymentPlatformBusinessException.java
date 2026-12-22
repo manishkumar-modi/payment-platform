@@ -16,34 +16,34 @@ import lombok.extern.slf4j.Slf4j;
 @ToString(callSuper = true)
 public class PaymentPlatformBusinessException extends PaymentPlatformException {
 
-	/**
-	 * Field-level details associated with this business failure, if any.
-	 */
-	private final List<ErrorDetail> errors;
+    /**
+     * Field-level details associated with this business failure, if any.
+     */
+    private final List<ErrorDetail> errors;
 
-	/**
-	 * Creates a business exception with field-level details and a formatted message.
-	 *
-	 * @param errors field-level validation details to include with the exception
-	 * @param code shared error code and message template
-	 * @param messageArguments values used to format the message template
-	 */
-	public PaymentPlatformBusinessException(List<ErrorDetail> errors,
-			PaymentPlatformExceptionCode code, Object... messageArguments) {
-		super(code.getCode(), code.getMessage(messageArguments));
-		this.errors = List.copyOf(errors);
-	}
+    /**
+     * Creates a business exception with field-level details and a formatted message.
+     *
+     * @param errorDetails field-level validation details to include with the exception
+     * @param code shared error code and message template
+     * @param messageArguments values used to format the message template
+     */
+    public PaymentPlatformBusinessException(final List<ErrorDetail> errorDetails,
+            final PaymentPlatformExceptionCode code, final Object... messageArguments) {
+        super(code.getCode(), code.getMessage(messageArguments));
+        this.errors = List.copyOf(errorDetails);
+    }
 
-	/**
-	 * Creates a business exception from a shared exception-code definition.
-	 *
-	 * @param code exception code and message template
-	 * @param messageArguments values used to format the message
-	 */
-	public PaymentPlatformBusinessException(PaymentPlatformExceptionCode code,
-			Object... messageArguments) {
-		super(code.getCode(), code.getMessage(messageArguments));
-		this.errors = List.of();
-	}
+    /**
+     * Creates a business exception from a shared exception-code definition.
+     *
+     * @param code exception code and message template
+     * @param messageArguments values used to format the message
+     */
+    public PaymentPlatformBusinessException(final PaymentPlatformExceptionCode code,
+            final Object... messageArguments) {
+        super(code.getCode(), code.getMessage(messageArguments));
+        this.errors = List.of();
+    }
 
 }

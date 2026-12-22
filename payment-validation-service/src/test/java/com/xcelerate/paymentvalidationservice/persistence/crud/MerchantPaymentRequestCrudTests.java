@@ -21,35 +21,35 @@ import com.xcelerate.paymentvalidationservice.persistence.entity.MerchantPayment
 @Transactional
 class MerchantPaymentRequestCrudTests {
 
-	@Autowired
-	private MerchantPaymentRequestCrud merchantPaymentRequestCrud;
+    @Autowired
+    private MerchantPaymentRequestCrud merchantPaymentRequestCrud;
 
-	@Test
-	void performsMerchantPaymentRequestCrud() {
-		MerchantPaymentRequest request = new MerchantPaymentRequest();
-		request.setEndUserId("user-1");
-		request.setMerchantTxnReference("merchant-ref-1");
-		request.setTransactionRequest("{\"amount\":10}");
+    @Test
+    void performsMerchantPaymentRequestCrud() {
+        MerchantPaymentRequest request = new MerchantPaymentRequest();
+        request.setEndUserId("user-1");
+        request.setMerchantTxnReference("merchant-ref-1");
+        request.setTransactionRequest("{\"amount\":10}");
 
-		MerchantPaymentRequest created = merchantPaymentRequestCrud.create(request);
-		assertNotNull(created.getId());
-		assertNotNull(created.getCreatedAt());
-		assertTrue(merchantPaymentRequestCrud.findAll().stream()
-				.anyMatch(found -> found.getId().equals(created.getId())));
-		assertEquals(created.getId(), merchantPaymentRequestCrud
-				.findByMerchantTxnReference("merchant-ref-1").orElseThrow().getId());
+        MerchantPaymentRequest created = merchantPaymentRequestCrud.create(request);
+        assertNotNull(created.getId());
+        assertNotNull(created.getCreatedAt());
+        assertTrue(merchantPaymentRequestCrud.findAll().stream()
+                .anyMatch(found -> found.getId().equals(created.getId())));
+        assertEquals(created.getId(), merchantPaymentRequestCrud
+                .findByMerchantTxnReference("merchant-ref-1").orElseThrow().getId());
 
-		MerchantPaymentRequest update = new MerchantPaymentRequest();
-		update.setEndUserId("user-2");
-		update.setMerchantTxnReference("merchant-ref-2");
-		update.setTransactionRequest("{\"amount\":20}");
-		MerchantPaymentRequest updated = merchantPaymentRequestCrud.update(created.getId(), update);
-		assertEquals("merchant-ref-2", updated.getMerchantTxnReference());
+        MerchantPaymentRequest update = new MerchantPaymentRequest();
+        update.setEndUserId("user-2");
+        update.setMerchantTxnReference("merchant-ref-2");
+        update.setTransactionRequest("{\"amount\":20}");
+        MerchantPaymentRequest updated = merchantPaymentRequestCrud.update(created.getId(), update);
+        assertEquals("merchant-ref-2", updated.getMerchantTxnReference());
 
-		merchantPaymentRequestCrud.delete(created.getId());
-		PaymentPlatformNotFoundException exception = assertThrows(PaymentPlatformNotFoundException.class,
-				() -> merchantPaymentRequestCrud.findById(created.getId()));
-		assertEquals(NotFoundExceptionCode.MERCHANT_PAYMENT_REQUEST_NOT_FOUND.getCode(), exception.getCode());
-		assertTrue(merchantPaymentRequestCrud.findByMerchantTxnReference("merchant-ref-2").isEmpty());
-	}
+        merchantPaymentRequestCrud.delete(created.getId());
+        PaymentPlatformNotFoundException exception = assertThrows(PaymentPlatformNotFoundException.class,
+                () -> merchantPaymentRequestCrud.findById(created.getId()));
+        assertEquals(NotFoundExceptionCode.MERCHANT_PAYMENT_REQUEST_NOT_FOUND.getCode(), exception.getCode());
+        assertTrue(merchantPaymentRequestCrud.findByMerchantTxnReference("merchant-ref-2").isEmpty());
+    }
 }

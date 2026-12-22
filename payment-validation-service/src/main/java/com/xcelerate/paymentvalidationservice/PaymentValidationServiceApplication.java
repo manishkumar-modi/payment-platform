@@ -11,15 +11,18 @@ import com.xcelerate.commonservice.exception.handler.PaymentPlatformExceptionHan
  */
 @SpringBootApplication
 @Import(PaymentPlatformExceptionHandler.class)
-public class PaymentValidationServiceApplication {
+public final class PaymentValidationServiceApplication {
 
-	/**
-	 * Starts the payment validation service.
-	 *
-	 * @param args application arguments supplied by the JVM
-	 */
-	public static void main(String[] args) {
-		SpringApplication.run(PaymentValidationServiceApplication.class, args);
-	}
+    private PaymentValidationServiceApplication() {
+    }
+
+    /**
+     * Starts the payment validation service.
+     *
+     * @param args application arguments supplied by the JVM
+     */
+    public static void main(final String[] args) {
+        SpringApplication.run(PaymentValidationServiceApplication.class, args);
+    }
 
 }

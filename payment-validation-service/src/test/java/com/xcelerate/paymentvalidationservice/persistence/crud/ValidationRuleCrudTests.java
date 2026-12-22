@@ -21,31 +21,36 @@ import com.xcelerate.paymentvalidationservice.persistence.entity.ValidationRule;
 @Transactional
 class ValidationRuleCrudTests {
 
-	@Autowired
-	private ValidationRuleCrud validationRuleCrud;
+    /** Priority assigned to the newly created test rule. */
+    private static final short INITIAL_PRIORITY = Short.parseShort("5");
+    /** Priority assigned when the test rule is updated. */
+    private static final short UPDATED_PRIORITY = Short.parseShort("10");
 
-	@Test
-	void performsValidationRuleCrud() {
-		ValidationRule rule = new ValidationRule();
-		rule.setValidatorName("TEST_VALIDATOR");
-		rule.setPriority((short) 5);
+    @Autowired
+    private ValidationRuleCrud validationRuleCrud;
 
-		ValidationRule created = validationRuleCrud.create(rule);
-		assertNotNull(created.getId());
-		assertNotNull(created.getCreatedAt());
-		assertTrue(validationRuleCrud.findAll().stream()
-				.anyMatch(found -> found.getId().equals(created.getId())));
+    @Test
+    void performsValidationRuleCrud() {
+        ValidationRule rule = new ValidationRule();
+        rule.setValidatorName("TEST_VALIDATOR");
+        rule.setPriority(INITIAL_PRIORITY);
 
-		ValidationRule update = new ValidationRule();
-		update.setValidatorName("UPDATED_VALIDATOR");
-		update.setActive(false);
-		update.setPriority((short) 10);
-		assertEquals("UPDATED_VALIDATOR",
-				validationRuleCrud.update(created.getId(), update).getValidatorName());
+        ValidationRule created = validationRuleCrud.create(rule);
+        assertNotNull(created.getId());
+        assertNotNull(created.getCreatedAt());
+        assertTrue(validationRuleCrud.findAll().stream()
+                .anyMatch(found -> found.getId().equals(created.getId())));
 
-		validationRuleCrud.delete(created.getId());
-		PaymentPlatformNotFoundException exception = assertThrows(PaymentPlatformNotFoundException.class,
-				() -> validationRuleCrud.findById(created.getId()));
-		assertEquals(NotFoundExceptionCode.VALIDATION_RULE_NOT_FOUND.getCode(), exception.getCode());
-	}
+        ValidationRule update = new ValidationRule();
+        update.setValidatorName("UPDATED_VALIDATOR");
+        update.setActive(false);
+        update.setPriority(UPDATED_PRIORITY);
+        assertEquals("UPDATED_VALIDATOR",
+                validationRuleCrud.update(created.getId(), update).getValidatorName());
+
+        validationRuleCrud.delete(created.getId());
+        PaymentPlatformNotFoundException exception = assertThrows(PaymentPlatformNotFoundException.class,
+                () -> validationRuleCrud.findById(created.getId()));
+        assertEquals(NotFoundExceptionCode.VALIDATION_RULE_NOT_FOUND.getCode(), exception.getCode());
+    }
 }

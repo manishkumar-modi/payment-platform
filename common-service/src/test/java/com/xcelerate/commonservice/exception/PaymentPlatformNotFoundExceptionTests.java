@@ -9,53 +9,58 @@ import org.junit.jupiter.api.Test;
  */
 class PaymentPlatformNotFoundExceptionTests {
 
-	@Test
-	void constructsExceptionFromCodeAndFormatsMessageArguments() {
-		PaymentPlatformNotFoundException exception = new PaymentPlatformNotFoundException(
-				TestExceptionCode.RESOURCE_NOT_FOUND, 42);
+    /** Resource identifier used to verify message formatting. */
+    private static final int RESOURCE_ID = 42;
 
-		assertEquals("TEST-101", exception.getCode());
-		assertEquals("Resource not found: 42", exception.getMessage());
-	}
+    @Test
+    void constructsExceptionFromCodeAndFormatsMessageArguments() {
+        PaymentPlatformNotFoundException exception = new PaymentPlatformNotFoundException(
+                TestExceptionCode.RESOURCE_NOT_FOUND, RESOURCE_ID);
 
-	@Test
-	void constructsExceptionFromCodeWithoutMessageArguments() {
-		PaymentPlatformNotFoundException exception = new PaymentPlatformNotFoundException(
-				TestExceptionCode.RESOURCE_REQUIRED);
+        assertEquals("TEST-101", exception.getCode());
+        assertEquals("Resource not found: " + RESOURCE_ID, exception.getMessage());
+    }
 
-		assertEquals("TEST-102", exception.getCode());
-		assertEquals("Required resource was not found.", exception.getMessage());
-	}
+    @Test
+    void constructsExceptionFromCodeWithoutMessageArguments() {
+        PaymentPlatformNotFoundException exception = new PaymentPlatformNotFoundException(
+                TestExceptionCode.RESOURCE_REQUIRED);
 
-	@Test
-	void constructsExceptionFromExplicitCodeAndMessage() {
-		PaymentPlatformNotFoundException exception = new PaymentPlatformNotFoundException(
-				"TEST-103", "Explicit resource-not-found failure.");
+        assertEquals("TEST-102", exception.getCode());
+        assertEquals("Required resource was not found.", exception.getMessage());
+    }
 
-		assertEquals("TEST-103", exception.getCode());
-		assertEquals("Explicit resource-not-found failure.", exception.getMessage());
-	}
+    @Test
+    void constructsExceptionFromExplicitCodeAndMessage() {
+        PaymentPlatformNotFoundException exception = new PaymentPlatformNotFoundException(
+                "TEST-103", "Explicit resource-not-found failure.");
 
-	private enum TestExceptionCode implements PaymentPlatformExceptionCode {
-		RESOURCE_NOT_FOUND("TEST-101", "Resource not found: %d"),
-		RESOURCE_REQUIRED("TEST-102", "Required resource was not found.");
+        assertEquals("TEST-103", exception.getCode());
+        assertEquals("Explicit resource-not-found failure.", exception.getMessage());
+    }
 
-		private final String code;
-		private final String messageTemplate;
+    private enum TestExceptionCode implements PaymentPlatformExceptionCode {
+        RESOURCE_NOT_FOUND("TEST-101", "Resource not found: %d"),
+        RESOURCE_REQUIRED("TEST-102", "Required resource was not found.");
 
-		TestExceptionCode(String code, String messageTemplate) {
-			this.code = code;
-			this.messageTemplate = messageTemplate;
-		}
+        /** Stable error identifier used by these tests. */
+        private final String code;
+        /** Formatted message template used by these tests. */
+        private final String messageTemplate;
 
-		@Override
-		public String getCode() {
-			return code;
-		}
+        TestExceptionCode(final String errorCode, final String template) {
+            this.code = errorCode;
+            this.messageTemplate = template;
+        }
 
-		@Override
-		public String getMessage(Object... arguments) {
-			return messageTemplate.formatted(arguments);
-		}
-	}
+        @Override
+        public String getCode() {
+            return code;
+        }
+
+        @Override
+        public String getMessage(final Object... arguments) {
+            return messageTemplate.formatted(arguments);
+        }
+    }
 }

@@ -7,5 +7,6 @@ import com.xcelerate.paymentvalidationservice.persistence.entity.ValidationRuleP
 /**
  * Persistence operations for validation rule parameters.
  */
-public interface ValidationRuleParamRepository extends JpaRepository<ValidationRuleParam, Long> {
+public interface ValidationRuleParamRepository
+        extends JpaRepository<ValidationRuleParam, Long> {
 }

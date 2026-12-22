@@ -22,50 +22,50 @@ import com.xcelerate.paymentvalidationservice.persistence.entity.MerchantPayment
  */
 class DuplicateTransactionValidatorTests {
 
-	private final MerchantPaymentRequestCrud merchantPaymentRequestCrud =
-			Mockito.mock(MerchantPaymentRequestCrud.class);
+    private final MerchantPaymentRequestCrud merchantPaymentRequestCrud =
+            Mockito.mock(MerchantPaymentRequestCrud.class);
 
-	private final DuplicateTransactionValidator validator =
-			new DuplicateTransactionValidator(merchantPaymentRequestCrud);
+    private final DuplicateTransactionValidator validator =
+            new DuplicateTransactionValidator(merchantPaymentRequestCrud);
 
-	@Test
-	void identifiesSupportedRequestTypeAndValidatedField() {
-		assertEquals(PaymentRequest.class, validator.getSupportedType());
-		assertEquals("payment.merchantTransactionReference", validator.getFieldName());
-	}
+    @Test
+    void identifiesSupportedRequestTypeAndValidatedField() {
+        assertEquals(PaymentRequest.class, validator.getSupportedType());
+        assertEquals("payment.merchantTransactionReference", validator.getFieldName());
+    }
 
-	@Test
-	void rejectsExistingMerchantTransactionReference() {
-		PaymentRequest request = paymentRequest("merchant-ref-1");
-		MerchantPaymentRequest existing = new MerchantPaymentRequest();
-		when(merchantPaymentRequestCrud.findByMerchantTxnReference("merchant-ref-1"))
-				.thenReturn(Optional.of(existing));
+    @Test
+    void rejectsExistingMerchantTransactionReference() {
+        PaymentRequest request = paymentRequest("merchant-ref-1");
+        MerchantPaymentRequest existing = new MerchantPaymentRequest();
+        when(merchantPaymentRequestCrud.findByMerchantTxnReference("merchant-ref-1"))
+                .thenReturn(Optional.of(existing));
 
-		PaymentPlatformBusinessException exception = assertThrows(PaymentPlatformBusinessException.class,
-				() -> validator.validate(request));
+        PaymentPlatformBusinessException exception = assertThrows(PaymentPlatformBusinessException.class,
+                () -> validator.validate(request));
 
-		assertEquals(BusinessExceptionCode.DUPLICATE_MERCHANT_TRANSACTION_REFERENCE.getCode(),
-				exception.getCode());
-		assertEquals("Merchant transaction reference already exists: merchant-ref-1",
-				exception.getMessage());
-		verify(merchantPaymentRequestCrud).findByMerchantTxnReference("merchant-ref-1");
-	}
+        assertEquals(BusinessExceptionCode.DUPLICATE_MERCHANT_TRANSACTION_REFERENCE.getCode(),
+                exception.getCode());
+        assertEquals("Merchant transaction reference already exists: merchant-ref-1",
+                exception.getMessage());
+        verify(merchantPaymentRequestCrud).findByMerchantTxnReference("merchant-ref-1");
+    }
 
-	@Test
-	void acceptsUniqueMerchantTransactionReference() {
-		PaymentRequest request = paymentRequest("merchant-ref-2");
-		when(merchantPaymentRequestCrud.findByMerchantTxnReference("merchant-ref-2"))
-				.thenReturn(Optional.empty());
+    @Test
+    void acceptsUniqueMerchantTransactionReference() {
+        PaymentRequest request = paymentRequest("merchant-ref-2");
+        when(merchantPaymentRequestCrud.findByMerchantTxnReference("merchant-ref-2"))
+                .thenReturn(Optional.empty());
 
-		assertDoesNotThrow(() -> validator.validate(request));
-		verify(merchantPaymentRequestCrud).findByMerchantTxnReference("merchant-ref-2");
-	}
+        assertDoesNotThrow(() -> validator.validate(request));
+        verify(merchantPaymentRequestCrud).findByMerchantTxnReference("merchant-ref-2");
+    }
 
-	private PaymentRequest paymentRequest(String merchantTransactionReference) {
-		PaymentRequest request = new PaymentRequest();
-		PaymentRequest.Payment payment = new PaymentRequest.Payment();
-		payment.setMerchantTransactionReference(merchantTransactionReference);
-		request.setPayment(payment);
-		return request;
-	}
+    private PaymentRequest paymentRequest(final String merchantTransactionReference) {
+        PaymentRequest request = new PaymentRequest();
+        PaymentRequest.Payment payment = new PaymentRequest.Payment();
+        payment.setMerchantTransactionReference(merchantTransactionReference);
+        request.setPayment(payment);
+        return request;
+    }
 }

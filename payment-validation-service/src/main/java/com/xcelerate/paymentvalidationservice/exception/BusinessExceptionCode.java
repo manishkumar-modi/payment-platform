@@ -7,48 +7,54 @@ import com.xcelerate.commonservice.exception.PaymentPlatformExceptionCode;
  */
 public enum BusinessExceptionCode implements PaymentPlatformExceptionCode {
 
-	// Error codes for request validation failures
-	REQUEST_REQUIRED("PVS-001", "Request is required."),
-	REQUEST_VALIDATION_FAILED("PVS-002", "Request validation failed for %s."),
-	PAYMENT_DETAILS_REQUIRED("PVS-003", "Payment details are required."),
-	USER_DETAILS_REQUIRED("PVS-004", "User details are required."),
+    /** Error for a missing payment request. */
+    REQUEST_REQUIRED("PVS-001", "Request is required."),
+    /** Error for a request rejected by one or more validators. */
+    REQUEST_VALIDATION_FAILED("PVS-002", "Request validation failed for %s."),
+    /** Error for missing payment details. */
+    PAYMENT_DETAILS_REQUIRED("PVS-003", "Payment details are required."),
+    /** Error for missing user details. */
+    USER_DETAILS_REQUIRED("PVS-004", "User details are required."),
 
-	// Error codes for field-level validation failures
-	MERCHANT_TRANSACTION_REFERENCE_REQUIRED("PVS-011", "Merchant transaction reference is required."),
-	DUPLICATE_MERCHANT_TRANSACTION_REFERENCE("PVS-012", "Merchant transaction reference already exists: %s");
+    /** Error for a missing merchant transaction reference. */
+    MERCHANT_TRANSACTION_REFERENCE_REQUIRED("PVS-011", "Merchant transaction reference is required."),
+    /** Error for a previously used merchant transaction reference. */
+    DUPLICATE_MERCHANT_TRANSACTION_REFERENCE("PVS-012", "Merchant transaction reference already exists: %s");
 
-	private final String code;
-	private final String messageTemplate;
+    /** Stable external identifier for this validation failure. */
+    private final String code;
+    /** Format template for this validation failure's message. */
+    private final String messageTemplate;
 
-	/**
-	 * Defines a stable code and message template for a payment-validation business failure.
-	 *
-	 * @param code stable error code
-	 * @param messageTemplate message template formatted when the error is raised
-	 */
-	BusinessExceptionCode(String code, String messageTemplate) {
-		this.code = code;
-		this.messageTemplate = messageTemplate;
-	}
+    /**
+     * Defines a stable code and message template for a payment-validation business failure.
+     *
+     * @param errorCode stable error code
+     * @param template message template formatted when the error is raised
+     */
+    BusinessExceptionCode(final String errorCode, final String template) {
+        this.code = errorCode;
+        this.messageTemplate = template;
+    }
 
-	/**
-	 * Returns this error's stable code.
-	 *
-	 * @return stable error code
-	 */
-	@Override
-	public String getCode() {
-		return code;
-	}
+    /**
+     * Returns this error's stable code.
+     *
+     * @return stable error code
+     */
+    @Override
+    public String getCode() {
+        return code;
+    }
 
-	/**
-	 * Formats this error's message template using the supplied arguments.
-	 *
-	 * @param arguments values to substitute into the message template
-	 * @return formatted error message
-	 */
-	@Override
-	public String getMessage(Object... arguments) {
-		return messageTemplate.formatted(arguments);
-	}
+    /**
+     * Formats this error's message template using the supplied arguments.
+     *
+     * @param arguments values to substitute into the message template
+     * @return formatted error message
+     */
+    @Override
+    public String getMessage(final Object... arguments) {
+        return messageTemplate.formatted(arguments);
+    }
 }

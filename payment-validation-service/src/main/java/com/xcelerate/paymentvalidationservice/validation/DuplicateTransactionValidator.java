@@ -17,41 +17,44 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DuplicateTransactionValidator implements PaymentValidator<PaymentRequest> {
 
-	private final MerchantPaymentRequestCrud merchantPaymentRequestCrud;
+    /** CRUD operations used to detect previously submitted references. */
+    private final MerchantPaymentRequestCrud merchantPaymentRequestCrud;
 
-	/**
-	 * Returns the payment request type handled by this validator.
-	 *
-	 * @return {@link PaymentRequest}
-	 */
-	@Override
-	public Class<PaymentRequest> getSupportedType() {
-		return PaymentRequest.class;
-	}
+    /**
+     * Returns the payment request type handled by this validator.
+     *
+     * @return {@link PaymentRequest}
+     */
+    @Override
+    public Class<PaymentRequest> getSupportedType() {
+        return PaymentRequest.class;
+    }
 
-	/**
-	 * Returns the path of the transaction reference checked for duplicates.
-	 *
-	 * @return the merchant transaction reference field path
-	 */
-	@Override
-	public String getFieldName() {
-		return "payment.merchantTransactionReference";
-	}
+    /**
+     * Returns the path of the transaction reference checked for duplicates.
+     *
+     * @return the merchant transaction reference field path
+     */
+    @Override
+    public String getFieldName() {
+        return "payment.merchantTransactionReference";
+    }
 
-	/**
-	 * Rejects requests that reuse a previously used transaction reference.
-	 *
-	 * @param paymentRequest payment request to validate
-	 * @throws PaymentPlatformBusinessException if the transaction reference already exists
-	 */
-	@Override
-	public void validate(PaymentRequest paymentRequest) {
-		String transactionReference = paymentRequest.getPayment().getMerchantTransactionReference();
-		if (merchantPaymentRequestCrud.findByMerchantTxnReference(transactionReference).isPresent()) {
-			throw new PaymentPlatformBusinessException(
-					BusinessExceptionCode.DUPLICATE_MERCHANT_TRANSACTION_REFERENCE,
-					transactionReference);
-		}
-	}
+    /**
+     * Rejects requests that reuse a previously used transaction reference.
+     *
+     * @param paymentRequest payment request to validate
+     * @throws PaymentPlatformBusinessException if the transaction reference already exists
+     */
+    @Override
+    public void validate(final PaymentRequest paymentRequest) {
+        String transactionReference =
+                paymentRequest.getPayment().getMerchantTransactionReference();
+        if (merchantPaymentRequestCrud.findByMerchantTxnReference(transactionReference)
+                .isPresent()) {
+            throw new PaymentPlatformBusinessException(
+                    BusinessExceptionCode.DUPLICATE_MERCHANT_TRANSACTION_REFERENCE,
+                    transactionReference);
+        }
+    }
 }
