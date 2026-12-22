@@ -1,5 +1,9 @@
 package com.xcelerate.commonservice.exception;
 
+import java.util.List;
+
+import com.xcelerate.commonservice.exception.dto.ErrorDetail;
+
 import lombok.Getter;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
@@ -13,13 +17,21 @@ import lombok.extern.slf4j.Slf4j;
 public class PaymentPlatformBusinessException extends PaymentPlatformException {
 
 	/**
-	 * Creates a PaymentPlatform business exception with an error code and message.
-	 *
-	 * @param code PaymentPlatform error code
-	 * @param message description of the business failure
+	 * Field-level details associated with this business failure, if any.
 	 */
-	public PaymentPlatformBusinessException(String code, String message) {
-		super(code, message);
+	private final List<ErrorDetail> errors;
+
+	/**
+	 * Creates a business exception with field-level details and a formatted message.
+	 *
+	 * @param errors field-level validation details to include with the exception
+	 * @param code shared error code and message template
+	 * @param messageArguments values used to format the message template
+	 */
+	public PaymentPlatformBusinessException(List<ErrorDetail> errors,
+			PaymentPlatformExceptionCode code, Object... messageArguments) {
+		super(code.getCode(), code.getMessage(messageArguments));
+		this.errors = List.copyOf(errors);
 	}
 
 	/**
@@ -31,6 +43,7 @@ public class PaymentPlatformBusinessException extends PaymentPlatformException {
 	public PaymentPlatformBusinessException(PaymentPlatformExceptionCode code,
 			Object... messageArguments) {
 		super(code.getCode(), code.getMessage(messageArguments));
+		this.errors = List.of();
 	}
 
 }

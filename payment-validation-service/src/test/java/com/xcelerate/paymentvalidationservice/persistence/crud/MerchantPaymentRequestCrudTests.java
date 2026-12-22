@@ -34,7 +34,8 @@ class MerchantPaymentRequestCrudTests {
 		MerchantPaymentRequest created = merchantPaymentRequestCrud.create(request);
 		assertNotNull(created.getId());
 		assertNotNull(created.getCreatedAt());
-		assertEquals(created.getId(), merchantPaymentRequestCrud.findAll().get(0).getId());
+		assertTrue(merchantPaymentRequestCrud.findAll().stream()
+				.anyMatch(found -> found.getId().equals(created.getId())));
 		assertEquals(created.getId(), merchantPaymentRequestCrud
 				.findByMerchantTxnReference("merchant-ref-1").orElseThrow().getId());
 

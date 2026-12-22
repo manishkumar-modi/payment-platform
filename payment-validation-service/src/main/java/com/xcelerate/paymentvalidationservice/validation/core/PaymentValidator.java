@@ -15,6 +15,13 @@ public interface PaymentValidator<T> {
 	Class<T> getSupportedType();
 
 	/**
+	 * Returns the request field path associated with failures from this validator.
+	 *
+	 * @return the field path reported for validation failures
+	 */
+	String getFieldName();
+
+	/**
 	 * Checks whether this validator supports the specified request type.
 	 *
 	 * @param requestType the request class to check

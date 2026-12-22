@@ -2,8 +2,14 @@ package com.xcelerate.commonservice.exception;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
+
+import com.xcelerate.commonservice.exception.dto.ErrorDetail;
 
 /**
  * Tests construction of PaymentPlatform business exceptions.
@@ -26,6 +32,7 @@ class PaymentPlatformBusinessExceptionTests {
 
 		assertEquals("TEST-002", exception.getCode());
 		assertEquals("Request is required.", exception.getMessage());
+		assertEquals(List.of(), exception.getErrors());
 	}
 
 	@Test
@@ -38,12 +45,18 @@ class PaymentPlatformBusinessExceptionTests {
 	}
 
 	@Test
-	void constructsExceptionFromExplicitCodeAndMessage() {
+	void constructsExceptionWithImmutableFieldErrors() {
+		ErrorDetail detail = new ErrorDetail("user.email", "TEST-003", "Invalid email: address.");
+		List<ErrorDetail> errors = new ArrayList<>(List.of(detail));
 		PaymentPlatformBusinessException exception = new PaymentPlatformBusinessException(
-				"TEST-004", "Explicit failure.");
+				errors, TestExceptionCode.INVALID_FIELD, "email", "address");
+		errors.clear();
 
-		assertEquals("TEST-004", exception.getCode());
-		assertEquals("Explicit failure.", exception.getMessage());
+		assertEquals("TEST-003", exception.getCode());
+		assertEquals("Invalid email: address.", exception.getMessage());
+		assertEquals(List.of(detail), exception.getErrors());
+		assertThrows(UnsupportedOperationException.class,
+				() -> exception.getErrors().add(detail));
 	}
 
 	@Test

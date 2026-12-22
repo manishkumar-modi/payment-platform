@@ -30,6 +30,16 @@ public class DuplicateTransactionValidator implements PaymentValidator<PaymentRe
 	}
 
 	/**
+	 * Returns the path of the transaction reference checked for duplicates.
+	 *
+	 * @return the merchant transaction reference field path
+	 */
+	@Override
+	public String getFieldName() {
+		return "payment.merchantTransactionReference";
+	}
+
+	/**
 	 * Rejects requests that reuse a previously used transaction reference.
 	 *
 	 * @param paymentRequest payment request to validate

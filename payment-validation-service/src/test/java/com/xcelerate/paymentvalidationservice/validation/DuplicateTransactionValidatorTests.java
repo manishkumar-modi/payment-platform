@@ -29,8 +29,9 @@ class DuplicateTransactionValidatorTests {
 			new DuplicateTransactionValidator(merchantPaymentRequestCrud);
 
 	@Test
-	void supportsPaymentRequests() {
+	void identifiesSupportedRequestTypeAndValidatedField() {
 		assertEquals(PaymentRequest.class, validator.getSupportedType());
+		assertEquals("payment.merchantTransactionReference", validator.getFieldName());
 	}
 
 	@Test

@@ -1,5 +1,6 @@
 package com.xcelerate.paymentvalidationservice.validation.core;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -19,6 +20,11 @@ class PaymentValidatorTests {
 			}
 
 			@Override
+			public String getFieldName() {
+				return "request";
+			}
+
+			@Override
 			public void validate(BaseRequest request) {
 			}
 		};
@@ -27,6 +33,7 @@ class PaymentValidatorTests {
 		assertTrue(validator.supports(SpecializedRequest.class));
 		assertFalse(validator.supports(UnrelatedRequest.class));
 		assertFalse(validator.supports(null));
+		assertEquals("request", validator.getFieldName());
 	}
 
 	private static class BaseRequest {
