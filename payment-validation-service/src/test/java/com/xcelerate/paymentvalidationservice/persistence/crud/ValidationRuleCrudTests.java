@@ -1,9 +1,12 @@
 package com.xcelerate.paymentvalidationservice.persistence.crud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,5 +55,39 @@ class ValidationRuleCrudTests {
         PaymentPlatformNotFoundException exception = assertThrows(PaymentPlatformNotFoundException.class,
                 () -> validationRuleCrud.findById(created.getId()));
         assertEquals(NotFoundExceptionCode.VALIDATION_RULE_NOT_FOUND.getCode(), exception.getCode());
+    }
+
+    @Test
+    void returnsOnlyActiveRulesInPriorityOrder() {
+        ValidationRule lowerPriority = new ValidationRule();
+        lowerPriority.setValidatorName("TEST_ACTIVE_HIGH_PRIORITY");
+        lowerPriority.setActive(true);
+        lowerPriority.setPriority(Short.parseShort("1"));
+
+        ValidationRule higherPriority = new ValidationRule();
+        higherPriority.setValidatorName("TEST_ACTIVE_LOW_PRIORITY");
+        higherPriority.setActive(true);
+        higherPriority.setPriority(Short.parseShort("2"));
+
+        ValidationRule inactive = new ValidationRule();
+        inactive.setValidatorName("TEST_INACTIVE_RULE");
+        inactive.setActive(false);
+        inactive.setPriority(Short.parseShort("0"));
+
+        ValidationRule createdLower = validationRuleCrud.create(lowerPriority);
+        ValidationRule createdHigher = validationRuleCrud.create(higherPriority);
+        ValidationRule createdInactive = validationRuleCrud.create(inactive);
+
+        List<String> activeValidatorNames = validationRuleCrud.findActiveValidatorNames();
+        List<String> testRules = activeValidatorNames.stream()
+                .filter(name -> name.startsWith("TEST_ACTIVE"))
+                .toList();
+        assertEquals(List.of("TEST_ACTIVE_HIGH_PRIORITY", "TEST_ACTIVE_LOW_PRIORITY"),
+                testRules);
+        assertFalse(activeValidatorNames.contains(createdInactive.getValidatorName()));
+
+        validationRuleCrud.delete(createdLower.getId());
+        validationRuleCrud.delete(createdHigher.getId());
+        validationRuleCrud.delete(createdInactive.getId());
     }
 }

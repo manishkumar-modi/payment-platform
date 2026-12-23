@@ -21,6 +21,16 @@ public class DuplicateTransactionValidator implements PaymentValidator<PaymentRe
     private final MerchantPaymentRequestCrud merchantPaymentRequestCrud;
 
     /**
+     * Returns the database validation rule name for this validator.
+     *
+     * @return database validation rule name
+     */
+    @Override
+    public String getRuleName() {
+        return "DUPLICATION_TXN_RULE";
+    }
+
+    /**
      * Returns the payment request type handled by this validator.
      *
      * @return {@link PaymentRequest}

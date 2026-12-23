@@ -3,15 +3,18 @@ package com.xcelerate.paymentvalidationservice.validation.core;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import com.xcelerate.commonservice.exception.PaymentPlatformBusinessException;
 import com.xcelerate.commonservice.exception.dto.ErrorDetail;
 import com.xcelerate.paymentvalidationservice.dto.request.PaymentRequest;
 import com.xcelerate.paymentvalidationservice.exception.BusinessExceptionCode;
+import com.xcelerate.paymentvalidationservice.persistence.crud.ValidationRuleCrud;
 
 /**
  * Tests request validation orchestration and error handling.
@@ -22,7 +25,7 @@ class PaymentValidatorOrchestratorTests {
     void completesWhenSupportedValidatorSucceeds() {
         AtomicInteger validationCount = new AtomicInteger();
         PaymentValidator<PaymentRequest> validator = paymentRequestValidator(validationCount::incrementAndGet);
-        PaymentValidatorOrchestrator orchestrator = new PaymentValidatorOrchestrator(List.of(validator));
+        PaymentValidatorOrchestrator orchestrator = orchestrator(List.of(validator));
 
         orchestrator.validate(new PaymentRequest());
 
@@ -48,6 +51,11 @@ class PaymentValidatorOrchestratorTests {
             }
 
             @Override
+            public String getRuleName() {
+                return "UNRELATED_TEST_RULE";
+            }
+
+            @Override
             public String getFieldName() {
                 return "request";
             }
@@ -57,8 +65,12 @@ class PaymentValidatorOrchestratorTests {
                 throw new AssertionError("Payment validator for String must not run.");
             }
         };
+        ValidationRuleCrud validationRuleCrud = Mockito.mock(ValidationRuleCrud.class);
+        Mockito.when(validationRuleCrud.findActiveValidatorNames())
+                .thenReturn(List.of("TEST_RULE", "UNRELATED_TEST_RULE"));
         PaymentValidatorOrchestrator orchestrator = new PaymentValidatorOrchestrator(
-                List.of(firstValidator, secondValidator, unrelatedValidator));
+                List.of(firstValidator, secondValidator, unrelatedValidator), validationRuleCrud);
+        orchestrator.loadActiveRules();
 
         PaymentPlatformBusinessException exception = assertThrows(PaymentPlatformBusinessException.class,
                 () -> orchestrator.validate(new PaymentRequest()));
@@ -74,12 +86,89 @@ class PaymentValidatorOrchestratorTests {
 
     @Test
     void rejectsNullRequestWithRequestRequiredCode() {
-        PaymentValidatorOrchestrator orchestrator = new PaymentValidatorOrchestrator(List.of());
+        PaymentValidatorOrchestrator orchestrator = orchestrator(List.of());
 
         PaymentPlatformBusinessException exception = assertThrows(PaymentPlatformBusinessException.class,
                 () -> orchestrator.validate(null));
 
         assertEquals(BusinessExceptionCode.REQUEST_REQUIRED.getCode(), exception.getCode());
+    }
+
+    @Test
+    void skipsSupportedValidatorWhenRuleIsInactive() {
+        AtomicInteger validationCount = new AtomicInteger();
+        PaymentValidator<PaymentRequest> validator = paymentRequestValidator(
+                validationCount::incrementAndGet);
+        ValidationRuleCrud validationRuleCrud = Mockito.mock(ValidationRuleCrud.class);
+        Mockito.when(validationRuleCrud.findActiveValidatorNames()).thenReturn(List.of());
+        PaymentValidatorOrchestrator orchestrator =
+                new PaymentValidatorOrchestrator(List.of(validator), validationRuleCrud);
+        orchestrator.loadActiveRules();
+
+        orchestrator.validate(new PaymentRequest());
+
+        assertEquals(0, validationCount.get());
+    }
+
+    @Test
+    void loadsAndSelectsActiveValidatorsOnlyOnceForMultipleRequests() {
+        AtomicInteger validationCount = new AtomicInteger();
+        AtomicInteger ruleNameReadCount = new AtomicInteger();
+        PaymentValidator<PaymentRequest> validator = new PaymentValidator<>() {
+            @Override
+            public Class<PaymentRequest> getSupportedType() {
+                return PaymentRequest.class;
+            }
+
+            @Override
+            public String getRuleName() {
+                ruleNameReadCount.incrementAndGet();
+                return "TEST_RULE";
+            }
+
+            @Override
+            public String getFieldName() {
+                return "request";
+            }
+
+            @Override
+            public void validate(final PaymentRequest request) {
+                validationCount.incrementAndGet();
+            }
+        };
+        ValidationRuleCrud validationRuleCrud = Mockito.mock(ValidationRuleCrud.class);
+        Mockito.when(validationRuleCrud.findActiveValidatorNames())
+                .thenReturn(List.of("TEST_RULE"));
+        PaymentValidatorOrchestrator orchestrator =
+                new PaymentValidatorOrchestrator(List.of(validator), validationRuleCrud);
+
+        orchestrator.loadActiveRules();
+        int ruleNameReadsAtStartup = ruleNameReadCount.get();
+        orchestrator.validate(new PaymentRequest());
+        orchestrator.validate(new PaymentRequest());
+
+        Mockito.verify(validationRuleCrud, Mockito.times(1)).findActiveValidatorNames();
+        assertEquals(ruleNameReadsAtStartup, ruleNameReadCount.get());
+        assertEquals(2, validationCount.get());
+    }
+
+    @Test
+    void runsActiveValidatorsInDatabasePriorityOrder() {
+        List<String> executionOrder = new ArrayList<>();
+        PaymentValidator<PaymentRequest> first = namedPaymentRequestValidator(
+                "TEST_PRIORITY_TWO", () -> executionOrder.add("second"));
+        PaymentValidator<PaymentRequest> second = namedPaymentRequestValidator(
+                "TEST_PRIORITY_ONE", () -> executionOrder.add("first"));
+        ValidationRuleCrud validationRuleCrud = Mockito.mock(ValidationRuleCrud.class);
+        Mockito.when(validationRuleCrud.findActiveValidatorNames())
+                .thenReturn(List.of("TEST_PRIORITY_ONE", "TEST_PRIORITY_TWO"));
+        PaymentValidatorOrchestrator orchestrator =
+                new PaymentValidatorOrchestrator(List.of(first, second), validationRuleCrud);
+        orchestrator.loadActiveRules();
+
+        orchestrator.validate(new PaymentRequest());
+
+        assertEquals(List.of("first", "second"), executionOrder);
     }
 
     @Test
@@ -89,7 +178,7 @@ class PaymentValidatorOrchestratorTests {
         PaymentValidator<PaymentRequest> validator = paymentRequestValidator(() -> {
             throw validationFailure;
         }, "payment.merchantTransactionReference");
-        PaymentValidatorOrchestrator orchestrator = new PaymentValidatorOrchestrator(List.of(validator));
+        PaymentValidatorOrchestrator orchestrator = orchestrator(List.of(validator));
 
         PaymentPlatformBusinessException exception = assertThrows(PaymentPlatformBusinessException.class,
                 () -> orchestrator.validate(new PaymentRequest()));
@@ -106,7 +195,7 @@ class PaymentValidatorOrchestratorTests {
                 () -> {
                     throw new IllegalArgumentException("Currency is invalid.");
                 });
-        PaymentValidatorOrchestrator orchestrator = new PaymentValidatorOrchestrator(List.of(validator));
+        PaymentValidatorOrchestrator orchestrator = orchestrator(List.of(validator));
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> orchestrator.validate(new PaymentRequest()));
@@ -133,6 +222,11 @@ class PaymentValidatorOrchestratorTests {
             }
 
             @Override
+            public String getRuleName() {
+                return "TEST_RULE";
+            }
+
+            @Override
             public String getFieldName() {
                 return fieldName;
             }
@@ -142,5 +236,41 @@ class PaymentValidatorOrchestratorTests {
                 action.run();
             }
         };
+    }
+
+    private PaymentValidator<PaymentRequest> namedPaymentRequestValidator(
+            final String ruleName, final Runnable action) {
+        return new PaymentValidator<>() {
+            @Override
+            public Class<PaymentRequest> getSupportedType() {
+                return PaymentRequest.class;
+            }
+
+            @Override
+            public String getRuleName() {
+                return ruleName;
+            }
+
+            @Override
+            public String getFieldName() {
+                return "payment";
+            }
+
+            @Override
+            public void validate(final PaymentRequest request) {
+                action.run();
+            }
+        };
+    }
+
+    private PaymentValidatorOrchestrator orchestrator(
+            final List<PaymentValidator<?>> validators) {
+        ValidationRuleCrud validationRuleCrud = Mockito.mock(ValidationRuleCrud.class);
+        Mockito.when(validationRuleCrud.findActiveValidatorNames())
+                .thenReturn(List.of("TEST_RULE"));
+        PaymentValidatorOrchestrator orchestrator =
+                new PaymentValidatorOrchestrator(validators, validationRuleCrud);
+        orchestrator.loadActiveRules();
+        return orchestrator;
     }
 }

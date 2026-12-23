@@ -3,11 +3,13 @@ package com.xcelerate.paymentvalidationservice.validation.core;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Component;
 
 import com.xcelerate.commonservice.exception.PaymentPlatformBusinessException;
 import com.xcelerate.commonservice.exception.dto.ErrorDetail;
 import com.xcelerate.paymentvalidationservice.exception.BusinessExceptionCode;
+import com.xcelerate.paymentvalidationservice.persistence.crud.ValidationRuleCrud;
 
 import lombok.RequiredArgsConstructor;
 
@@ -20,6 +22,18 @@ public class PaymentValidatorOrchestrator {
 
     /** Validators available to process payment requests. */
     private final List<PaymentValidator<?>> validators;
+    /** CRUD operations used to retrieve active validation rules. */
+    private final ValidationRuleCrud validationRuleCrud;
+    /** Active validators sorted by database priority, loaded once during startup. */
+    private List<PaymentValidator<?>> activeValidators = List.of();
+
+    @PostConstruct
+    final void loadActiveRules() {
+        activeValidators = validationRuleCrud.findActiveValidatorNames().stream()
+                .flatMap(ruleName -> validators.stream()
+                        .filter(validator -> ruleName.equals(validator.getRuleName())))
+                .toList();
+    }
 
     /**
      * Runs every validator that supports the request type and aggregates business validation
@@ -35,7 +49,7 @@ public class PaymentValidatorOrchestrator {
         }
 
         List<ErrorDetail> errorDetails = new ArrayList<>();
-        for (final PaymentValidator<?> validator : validators) {
+        for (final PaymentValidator<?> validator : activeValidators) {
             if (validator.supports(request.getClass())) {
                 try {
                     execute(validator, request);

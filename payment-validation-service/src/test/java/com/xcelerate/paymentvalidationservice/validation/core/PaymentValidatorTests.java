@@ -20,6 +20,11 @@ class PaymentValidatorTests {
             }
 
             @Override
+            public String getRuleName() {
+                return "TEST_RULE";
+            }
+
+            @Override
             public String getFieldName() {
                 return "request";
             }
@@ -33,6 +38,7 @@ class PaymentValidatorTests {
         assertTrue(validator.supports(SpecializedRequest.class));
         assertFalse(validator.supports(UnrelatedRequest.class));
         assertFalse(validator.supports(null));
+        assertEquals("TEST_RULE", validator.getRuleName());
         assertEquals("request", validator.getFieldName());
     }
 

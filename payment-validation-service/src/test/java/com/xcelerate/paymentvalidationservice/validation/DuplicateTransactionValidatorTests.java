@@ -31,6 +31,7 @@ class DuplicateTransactionValidatorTests {
     @Test
     void identifiesSupportedRequestTypeAndValidatedField() {
         assertEquals(PaymentRequest.class, validator.getSupportedType());
+        assertEquals("DUPLICATION_TXN_RULE", validator.getRuleName());
         assertEquals("payment.merchantTransactionReference", validator.getFieldName());
     }
 

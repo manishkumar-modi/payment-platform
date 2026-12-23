@@ -43,6 +43,16 @@ public class ValidationRuleCrud {
     }
 
     /**
+     * Retrieves active validator names in execution-priority order.
+     *
+     * @return active validator names
+     */
+    @Transactional(readOnly = true)
+    public List<String> findActiveValidatorNames() {
+        return repository.findActiveValidatorNames();
+    }
+
+    /**
      * Retrieves a validation rule by its identifier.
      *
      * @param id rule identifier

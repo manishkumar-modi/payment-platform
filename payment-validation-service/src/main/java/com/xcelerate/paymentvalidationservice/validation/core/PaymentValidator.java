@@ -8,6 +8,13 @@ package com.xcelerate.paymentvalidationservice.validation.core;
 public interface PaymentValidator<T> {
 
     /**
+     * Returns the validation rule name configured in the database.
+     *
+     * @return database validator name
+     */
+    String getRuleName();
+
+    /**
      * Returns the request type supported by this validator.
      *
      * @return the supported request class
